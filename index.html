@@ -90,6 +90,7 @@ h1 .ce-head{font-size:19px;font-weight:bold}
 .navbtn,.pdfbtn,.addbtn{font:inherit;font-size:13px;font-weight:bold;border-radius:999px;cursor:pointer;transition:opacity .15s ease,transform .1s ease,border-color .15s ease;padding:7px 14px}
 .navbtn{background:var(--row-alt);color:var(--ink);border:1px solid var(--line)}
 .navbtn:hover{border-color:var(--head)}
+.navbtn.danger:hover{border-color:var(--danger);color:var(--danger)}
 .pdfbtn,.addbtn{background:var(--head);color:var(--head-ink);border:none}
 .pdfbtn:hover,.addbtn:hover{opacity:.92}
 .navbtn:active,.pdfbtn:active,.addbtn:active{transform:translateY(1px)}
@@ -264,6 +265,7 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
       <button id="prevw" class="navbtn" type="button">◀ Minggu Sebelum</button>
       <button id="thisw" class="navbtn" type="button">📍 Minggu Ini</button>
       <button id="nextw" class="navbtn" type="button">Minggu Seterusnya ▶</button>
+      <button id="clearw" class="navbtn danger" type="button">🗑 Kosongkan Minggu</button>
     </div>
     <div class="grp">
       <button id="expbtn" class="navbtn" type="button">⬇ Eksport JSON</button>
@@ -346,6 +348,7 @@ function addDays(iso, n){
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const fmt = x => x ? String(Math.round(x*100)/100) : '';
+const cleanText = s => String(s ?? '').replace(/\r\n?/g, '\n');
 
 function blankRow(){ return {p:'', j:'', h:Array(7).fill(''), d:Array(7).fill(''), v:'', r:''}; }
 function blankWeek(){ return {leave:Array(7).fill(''), leaveDur:Array(7).fill('1'), rows:Array.from({length:DEFAULT_ROWS}, blankRow)}; }
@@ -356,7 +359,7 @@ function normWeek(w){
   const rows = Array.isArray(w.rows) && w.rows.length ? w.rows : [blankRow()];
   return {
     leave: Array.from({length:7}, (_,j) => (w.leave && w.leave[j]) || ''),
-    leaveDur: Array.from({length:7}, (_,j) => (w.leaveDur && w.leaveDur[j]) || '1'),
+    leaveDur: Array.from({length:7}, (_,j) => (w.leaveDur && w.leaveDur[j] === '0.5') ? '0.5' : '1'),
     rows: rows.map(r => ({
       p: r.p || '', j: r.j || '', v: r.v || '', r: r.r || '',
       h: Array.from({length:7}, (_,k) => (r.h && r.h[k] != null) ? String(r.h[k]) : ''),
@@ -471,15 +474,15 @@ function buildTable(){
 
   h += '<tr class="tot"><td colspan="3" class="tl">JUMLAH JAM</td>';
   for (let j=0;j<7;j++) h += `<td class="v" data-f="dt${j}"></td>`;
-  h += '<td colspan="3"></td></tr>';
+  h += '<td class="v" data-f="wt"></td><td colspan="2"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3" class="tl">NORMAL</td>';
   for (let j=0;j<7;j++) h += j<5 ? `<td class="v" data-f="dn${j}"></td>` : '<td class="wknd"></td>';
-  h += '<td colspan="3"></td></tr>';
+  h += '<td class="v" data-f="wn"></td><td colspan="2"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3" class="tl">LEBIH MASA</td>';
   for (let j=0;j<7;j++) h += `<td class="v" data-f="de${j}"></td>`;
-  h += '<td colspan="3"></td></tr>';
+  h += '<td class="v" data-f="we"></td><td colspan="2"></td></tr>';
 
   h += '</tbody>';
   $('t').innerHTML = h;
@@ -615,16 +618,33 @@ function syncPeers(t){
 }
 
 /* ---------- peristiwa ---------- */
+document.addEventListener('paste', e => {
+  const el = e.target.closest('[contenteditable="true"]');
+  if (!el) return;
+  e.preventDefault();
+  const txt = cleanText((e.clipboardData || window.clipboardData)?.getData('text/plain') || '');
+  document.execCommand('insertText', false, txt);
+});
+
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'company' || t.id === 'docref'){ store.profile[t.id] = t.textContent; save(); return; }
-  if (t.id === 'name' || t.id === 'pos' || t.id === 'dept'){ store.profile[t.id] = t.value; save(); return; }
+  if (t.id === 'company' || t.id === 'docref'){
+    const val = cleanText(t.textContent);
+    store.profile[t.id] = val;
+    save();
+    return;
+  }
+  if (t.id === 'name' || t.id === 'pos' || t.id === 'dept'){
+    store.profile[t.id] = t.value;
+    save();
+    return;
+  }
   const k = t.dataset.k;
   if (!k) return;
   const r = W().rows[+t.dataset.i];
   if (!r) return;
   if (k === 'h') r.h[+t.dataset.d] = t.value;
-  else if (['p','j','v','r'].includes(k)) r[k] = t.textContent;
+  else if (['p','j','v','r'].includes(k)) r[k] = cleanText(t.textContent);
   else return;
   syncPeers(t);
   recalc();
@@ -654,6 +674,12 @@ document.addEventListener('click', e => {
 
 $('addp').addEventListener('click', () => {
   W().rows.push(blankRow());
+  rebuild();
+});
+
+$('clearw').addEventListener('click', () => {
+  if (!confirm(`Kosongkan semua data untuk minggu bermula ${wk}?`)) return;
+  store.weeks[wk] = blankWeek();
   rebuild();
 });
 
