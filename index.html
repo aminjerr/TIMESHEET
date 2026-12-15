@@ -292,11 +292,11 @@ function buildTable(){
   h += '<td colspan="3"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3">JAM NORMAL (maks 8 jam)</td>';
-  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="dn${j}"></td>` : '<td>-</td>';
+  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="dn${j}"></td>` : `<td class="v" id="dn${j}">-</td>`;
   h += '<td colspan="3"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3">JAM LEBIH MASA</td>';
-  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="de${j}"></td>` : '<td>-</td>';
+  for (let j=0;j<7;j++) h += `<td class="v" id="de${j}"></td>`;
   h += '<td colspan="3"></td></tr>';
 
   h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY HOURS</td><td class="v" id="wt"></td><td colspan="2"></td></tr>';
@@ -323,20 +323,24 @@ function recalc(){
     for (let j=0;j<7;j++){ const v = hrs(i,j); dayT[j] += v; s += v; }
     $('rt'+i).textContent = fmt(s);
   });
-  let wt = 0;
+  let wt = 0, wn = 0;
   dayT.forEach((v,j) => {
     wt += v;
     $('dt'+j).textContent = fmt(v);
     if (j < 5){
       const normal = Math.min(v, 8);
+      wn += normal;
       $('dn'+j).textContent = fmt(normal);
       $('de'+j).textContent = fmt(v - normal);
+    } else {
+      // Sabtu & Ahad: semua jam = lebih masa
+      $('de'+j).textContent = fmt(v);
     }
   });
-  const wn = Math.min(wt, 40);
+  const we = wt - wn;
   $('wt').textContent = fmt(wt);
   $('wn').textContent = fmt(wn);
-  $('we').textContent = fmt(wt - wn);
+  $('we').textContent = fmt(we);
 }
 
 function save(){
