@@ -191,8 +191,8 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
 
 @media print{
   @page{size:A4 landscape;margin:5mm}
-  :root,:root[data-theme]{color-scheme:light;--card:#fff;--ink:#000;--line:#000;--head:#ddd;--head-ink:#000;--input:#000;--tot:#fff;--wk:#fff;--bg:#fff;--muted:#000;--row-alt:transparent;--hover:transparent;--accent-soft:transparent;--shadow:none}
-  body{background:#fff;color:#000;font-size:10px}
+  :root,:root[data-theme]{color-scheme:light;--card:#fff;--ink:#000;--line:#000;--head:#1f3a5c;--head-ink:#fff;--input:#000;--tot:#fbedd3;--wk:#eef1f5;--bg:#fff;--muted:#222;--row-alt:#f6f7f9;--hover:transparent;--accent-soft:#eef2f6;--shadow:none}
+  body{background:#fff;color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:10px;letter-spacing:.1px}
   .wrap{max-width:none;padding:0}
   .sheet{border:none;padding:0;border-radius:0;box-shadow:none;zoom:.9}
   .noprint{display:none!important}
@@ -200,18 +200,20 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
   .scroll table{display:table!important}
   .scroll{border:none;overflow:visible}
   td.st,th.st,td.tl{position:static!important}
-  tbody tr td{background:#fff!important}
-  th{background:#ddd!important;color:#000!important}
-  th small{color:#000}
-  h2,.legtitle,.chead{color:#000}
-  td.lvcell{color:#000;background:transparent}
-  .stats{margin-bottom:4px}
-  .stat{background:none;padding:0}
-  .stat b{background:none;font-size:11px;padding:0;color:#000}
+  th{background:var(--head)!important;color:var(--head-ink)!important;letter-spacing:.4px}
+  th small{color:var(--head-ink);opacity:.85}
+  h1{font-size:14px;letter-spacing:1px}
+  h2,.legtitle{color:var(--head)}
+  h2{border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:10px}
+  td.lvcell{color:var(--head);background:transparent}
+  .stats{margin-bottom:6px}
+  .stat{background:var(--accent-soft);border-radius:6px;padding:4px 6px}
+  .stat b{background:var(--tot);font-size:12px;padding:2px 12px;color:var(--head)}
   input,select{border:none!important;padding:0;appearance:none;-webkit-appearance:none;box-shadow:none!important;background:transparent}
   .ce{border:none;padding:0 3px;min-height:18px;background:transparent}
-  .note{display:block;color:#000;font-size:9px}
-  table{min-width:0;width:100%;table-layout:fixed}
+  .note{display:block;color:var(--muted);font-size:9px}
+  .ce-head:empty::before{content:none}
+  table{min-width:0;width:100%;table-layout:fixed;border-top:2px solid var(--head);border-bottom:2px solid var(--head)}
   col.col-item{width:3.5%}
   col.col-proj{width:11%}
   col.col-job{width:7%}
@@ -224,15 +226,15 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
   td input[data-k="h"]{width:100%}
   td select,.dc select{min-width:0;width:100%}
   th,td{overflow-wrap:anywhere}
-  th,td{padding:0 2px;line-height:1.1}
-  h1{font-size:14px}
-  h2{margin:0 0 4px;font-size:12px}
+  th,td{padding:2px 4px;line-height:1.2}
+  tr.tot td{border-top:1px solid var(--head)}
+  tbody tr.tot:nth-last-child(1) td{border-bottom:2px solid var(--head)}
   .head{margin:4px 0;gap:2px 12px;padding:0;border:none;background:none}
-  .field label{font-size:9px;color:#000}
+  .field label{font-size:9px;color:var(--muted)}
   .legtitle{margin-top:6px}
-  .legend{margin-top:2px;padding:0;background:none}
-  .foot{margin-top:6px}
-  .sign div{margin-top:14px}
+  .legend{margin-top:2px;padding:0;background:none;color:var(--muted)}
+  .foot{margin-top:6px;color:var(--muted)}
+  .sign div{border-top-color:var(--head);margin-top:14px}
   .legend,.foot{font-size:9px}
 }
 </style>
@@ -687,6 +689,27 @@ $('expbtn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+// Dialog ringkas dalam-halaman (ganti alert/confirm asli pelayar)
+function pageDialog(message, { withCancel } = {}){
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px';
+    ov.innerHTML = `<div style="background:var(--card);color:var(--ink);padding:18px 20px;border-radius:12px;max-width:320px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)">
+      <p style="margin:0 0 16px;font-size:13px;line-height:1.4">${esc(message)}</p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="navbtn" type="button" data-v="1">OK</button>
+        ${withCancel ? '<button class="navbtn" type="button" data-v="0">Batal</button>' : ''}
+      </div></div>`;
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('button[data-v]');
+      if (!b) return;
+      ov.remove();
+      resolve(b.dataset.v === '1');
+    });
+    document.body.appendChild(ov);
+  });
+}
+
 // Import sandaran JSON
 $('impbtn').addEventListener('click', () => $('impfile').click());
 $('impfile').addEventListener('change', async e => {
@@ -698,10 +721,10 @@ $('impfile').addEventListener('change', async e => {
     data = JSON.parse(await file.text());
     if (!data || typeof data !== 'object' || !data.profile || !data.weeks) throw new Error('format');
   } catch (err) {
-    alert('Fail tidak sah atau rosak. Sila pilih fail sandaran JSON yang dieksport dari aplikasi ini.');
+    await pageDialog('Fail tidak sah atau rosak. Sila pilih fail sandaran JSON yang dieksport dari aplikasi ini.');
     return;
   }
-  if (!confirm('Gantikan semua data dalam pelayar ini dengan fail sandaran?')) return;
+  if (!(await pageDialog('Gantikan semua data dalam pelayar ini dengan fail sandaran?', {withCancel:true}))) return;
   store = normalizeStore(data);
   wk = startWeek(store.lastWeek);
   fillProfile();
