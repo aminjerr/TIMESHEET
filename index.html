@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Time Sheet Mingguan</title>
-<meta name="claude:search" content="Weekly time sheet web app. Enter daily project hours from Monday to Sunday, choose duty codes and leave (AL, ML, EL, PH, full or half day), with automatic normal and overtime totals. Summary strip, mobile card view and desktop table, weekly data saved separately, JSON backup and restore, prints to A4 landscape PDF.">
+<meta name="claude:search" content="Weekly time sheet web app. Enter daily project hours from Monday to Sunday, choose duty codes and leave (AL, ML, EL, PH, full or half day), with automatic normal and overtime totals. Mobile card view and desktop table, weekly data saved separately, JSON backup and restore, prints to A4 landscape PDF.">
 <style>
 :root{
   color-scheme:light dark;
@@ -90,6 +90,7 @@ h1 .ce-head{font-size:19px;font-weight:bold}
 .navbtn,.pdfbtn,.addbtn{font:inherit;font-size:13px;font-weight:bold;border-radius:999px;cursor:pointer;transition:opacity .15s ease,transform .1s ease,border-color .15s ease;padding:7px 14px}
 .navbtn{background:var(--row-alt);color:var(--ink);border:1px solid var(--line)}
 .navbtn:hover{border-color:var(--head)}
+.navbtn.danger:hover{border-color:var(--danger);color:var(--danger)}
 .pdfbtn,.addbtn{background:var(--head);color:var(--head-ink);border:none}
 .pdfbtn:hover,.addbtn:hover{opacity:.92}
 .navbtn:active,.pdfbtn:active,.addbtn:active{transform:translateY(1px)}
@@ -104,13 +105,6 @@ input{font:inherit;color:var(--input);background:var(--card);border:1px solid va
 input:focus,select:focus,.ce:focus{outline:none;border-color:var(--head);box-shadow:0 0 0 3px var(--accent-soft)}
 input[readonly]{border-color:transparent;color:var(--ink);background:transparent;box-shadow:none;font-weight:bold;padding-left:0}
 input.bad{border-color:var(--danger);box-shadow:0 0 0 2px rgba(220,38,38,.25)}
-
-/* ringkasan minggu */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-.stat{background:var(--accent-soft);border-radius:10px;padding:10px 12px;text-align:center}
-.stat span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.stat b{display:inline-block;margin-top:4px;font-size:20px;color:var(--head);background:var(--tot);padding:2px 14px;border-radius:999px;min-width:60px}
-.stat b:empty::before{content:"0";color:var(--muted)}
 
 /* jadual (desktop) */
 .scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
@@ -131,7 +125,7 @@ td.c1,th.c1{left:0;width:60px;min-width:60px}
 td.c2,th.c2{left:60px;min-width:160px}
 td.tl{position:sticky;left:0;z-index:2;text-align:left!important}
 td input[data-k="h"]{width:54px;text-align:center;padding:4px 2px;display:block;margin:0 auto}
-td select,.dc select{font:inherit;font-size:11px;padding:3px;color:var(--input);background:var(--card);border:1px solid var(--line);border-radius:5px;text-align:center;text-align-last:center;display:block;margin:3px auto 0;width:100%;min-width:56px}
+td select,.dc select{font:inherit;font-size:11px;padding:3px;color:var(--input);background:var(--card);border:1px solid var(--line);border-radius:5px;text-align:center;text-align:last:center;display:block;margin:3px auto 0;width:100%;min-width:56px}
 select option{background:var(--card);color:var(--ink)}
 .ce{min-width:70px;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;outline:none;border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:var(--input);font-size:12px;word-break:break-word;background:var(--card)}
 .ce[data-k="p"],.ce[data-k="r"]{min-width:150px}
@@ -179,8 +173,6 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
   .navbtn,.pdfbtn,.addbtn{padding:11px 10px;font-size:13px;text-align:center}
   .head{grid-template-columns:1fr;gap:12px;padding:12px}
   input{font-size:16px;padding:9px}
-  .stats{gap:8px}
-  .stat b{font-size:17px}
   .scroll table{display:none}
   .cards{display:block}
   .addbtn{width:100%}
@@ -205,9 +197,6 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
   th small{color:#000}
   h2,.legtitle,.chead{color:#000}
   td.lvcell{color:#000;background:transparent}
-  .stats{margin-bottom:4px}
-  .stat{background:none;padding:0}
-  .stat b{background:none;font-size:11px;padding:0;color:#000}
   input,select{border:none!important;padding:0;appearance:none;-webkit-appearance:none;box-shadow:none!important;background:transparent}
   .ce{border:none;padding:0 3px;min-height:18px;background:transparent}
   .note{display:block;color:#000;font-size:9px}
@@ -264,6 +253,7 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
       <button id="prevw" class="navbtn" type="button">◀ Minggu Sebelum</button>
       <button id="thisw" class="navbtn" type="button">📍 Minggu Ini</button>
       <button id="nextw" class="navbtn" type="button">Minggu Seterusnya ▶</button>
+      <button id="clearw" class="navbtn danger" type="button">🗑 Kosongkan Minggu</button>
     </div>
     <div class="grp">
       <button id="expbtn" class="navbtn" type="button">⬇ Eksport JSON</button>
@@ -283,12 +273,6 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
     <div class="field"><label for="dept">Jabatan</label><input id="dept"></div>
     <div class="field"><label for="wk">Minggu mula (Isnin)</label><input type="date" id="wk"></div>
     <div class="field"><label for="range">Tempoh minggu</label><input id="range" readonly></div>
-  </div>
-
-  <div class="stats">
-    <div class="stat"><span>Jumlah minggu</span><b data-f="wt"></b></div>
-    <div class="stat"><span>Normal (maks 40)</span><b data-f="wn"></b></div>
-    <div class="stat"><span>Lebih masa</span><b data-f="we"></b></div>
   </div>
 
   <div class="scroll"><table id="t"></table></div>
@@ -346,6 +330,7 @@ function addDays(iso, n){
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const fmt = x => x ? String(Math.round(x*100)/100) : '';
+const cleanText = s => String(s ?? '').replace(/\r\n?/g, '\n');
 
 function blankRow(){ return {p:'', j:'', h:Array(7).fill(''), d:Array(7).fill(''), v:'', r:''}; }
 function blankWeek(){ return {leave:Array(7).fill(''), leaveDur:Array(7).fill('1'), rows:Array.from({length:DEFAULT_ROWS}, blankRow)}; }
@@ -356,7 +341,7 @@ function normWeek(w){
   const rows = Array.isArray(w.rows) && w.rows.length ? w.rows : [blankRow()];
   return {
     leave: Array.from({length:7}, (_,j) => (w.leave && w.leave[j]) || ''),
-    leaveDur: Array.from({length:7}, (_,j) => (w.leaveDur && w.leaveDur[j]) || '1'),
+    leaveDur: Array.from({length:7}, (_,j) => (w.leaveDur && w.leaveDur[j] === '0.5') ? '0.5' : '1'),
     rows: rows.map(r => ({
       p: r.p || '', j: r.j || '', v: r.v || '', r: r.r || '',
       h: Array.from({length:7}, (_,k) => (r.h && r.h[k] != null) ? String(r.h[k]) : ''),
@@ -471,15 +456,15 @@ function buildTable(){
 
   h += '<tr class="tot"><td colspan="3" class="tl">JUMLAH JAM</td>';
   for (let j=0;j<7;j++) h += `<td class="v" data-f="dt${j}"></td>`;
-  h += '<td colspan="3"></td></tr>';
+  h += '<td class="v" data-f="wt"></td><td colspan="2"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3" class="tl">NORMAL</td>';
   for (let j=0;j<7;j++) h += j<5 ? `<td class="v" data-f="dn${j}"></td>` : '<td class="wknd"></td>';
-  h += '<td colspan="3"></td></tr>';
+  h += '<td class="v" data-f="wn"></td><td colspan="2"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3" class="tl">LEBIH MASA</td>';
   for (let j=0;j<7;j++) h += `<td class="v" data-f="de${j}"></td>`;
-  h += '<td colspan="3"></td></tr>';
+  h += '<td class="v" data-f="we"></td><td colspan="2"></td></tr>';
 
   h += '</tbody>';
   $('t').innerHTML = h;
@@ -615,16 +600,33 @@ function syncPeers(t){
 }
 
 /* ---------- peristiwa ---------- */
+document.addEventListener('paste', e => {
+  const el = e.target.closest('[contenteditable="true"]');
+  if (!el) return;
+  e.preventDefault();
+  const txt = cleanText((e.clipboardData || window.clipboardData)?.getData('text/plain') || '');
+  document.execCommand('insertText', false, txt);
+});
+
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'company' || t.id === 'docref'){ store.profile[t.id] = t.textContent; save(); return; }
-  if (t.id === 'name' || t.id === 'pos' || t.id === 'dept'){ store.profile[t.id] = t.value; save(); return; }
+  if (t.id === 'company' || t.id === 'docref'){
+    const val = cleanText(t.textContent);
+    store.profile[t.id] = val;
+    save();
+    return;
+  }
+  if (t.id === 'name' || t.id === 'pos' || t.id === 'dept'){
+    store.profile[t.id] = t.value;
+    save();
+    return;
+  }
   const k = t.dataset.k;
   if (!k) return;
   const r = W().rows[+t.dataset.i];
   if (!r) return;
   if (k === 'h') r.h[+t.dataset.d] = t.value;
-  else if (['p','j','v','r'].includes(k)) r[k] = t.textContent;
+  else if (['p','j','v','r'].includes(k)) r[k] = cleanText(t.textContent);
   else return;
   syncPeers(t);
   recalc();
@@ -654,6 +656,12 @@ document.addEventListener('click', e => {
 
 $('addp').addEventListener('click', () => {
   W().rows.push(blankRow());
+  rebuild();
+});
+
+$('clearw').addEventListener('click', () => {
+  if (!confirm(`Kosongkan semua data untuk minggu bermula ${wk}?`)) return;
+  store.weeks[wk] = blankWeek();
   rebuild();
 });
 
