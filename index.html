@@ -4,143 +4,224 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Time Sheet Mingguan</title>
-<meta name="claude:search" content="Weekly time sheet web app. Enter daily project hours from Monday to Sunday, choose duty codes and leave (AL, ML, EL, PH, full or half day), with automatic normal and overtime totals. Prints to A4 landscape PDF.">
+<meta name="claude:search" content="Weekly time sheet web app. Enter daily project hours from Monday to Sunday, choose duty codes and leave (AL, ML, EL, PH, full or half day), with automatic normal and overtime totals. Summary strip, mobile card view and desktop table, weekly data saved separately, JSON backup and restore, prints to A4 landscape PDF.">
 <style>
 :root{
   color-scheme:light dark;
-  --bg:#f3f4f6;--card:#fff;--ink:#111;--muted:#555;--line:#9aa0a6;
-  --head:#1f4e79;--head-ink:#fff;--input:#0b3ea8;--tot:#ffff66;
-  --row-alt:#f9fafb;--hover:#eef4fb;--accent-soft:rgba(31,78,121,.12);
-  --danger:#c33;--shadow:0 4px 16px rgba(0,0,0,.06);
+  --bg:#f3f4f6;--card:#fff;--ink:#111;--muted:#5b6068;--line:#d4d8de;
+  --head:#1f4e79;--head-ink:#fff;--input:#0b3ea8;--tot:#fff7b3;--wk:#eef2f7;
+  --row-alt:#f8fafc;--hover:#eef4fb;--accent-soft:rgba(31,78,121,.10);
+  --danger:#c62828;--shadow:0 6px 18px rgba(15,23,42,.07);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme]),:root[data-theme="auto"]{
     color-scheme:dark;
-    --bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;
-    --head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33;
+    --bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aab0b8;--line:#3d434c;
+    --head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#2c323b;--wk:#262b33;
     --row-alt:#22262c;--hover:#28303b;--accent-soft:rgba(138,180,255,.16);
-    --danger:#f87171;--shadow:0 6px 20px rgba(0,0,0,.35);
+    --danger:#f87171;--shadow:0 8px 22px rgba(0,0,0,.35);
   }
 }
-:root[data-theme="light"]{
-  color-scheme:light;
-}
+:root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;
-  --head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33;
+  --bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aab0b8;--line:#3d434c;
+  --head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#2c323b;--wk:#262b33;
   --row-alt:#22262c;--hover:#28303b;--accent-soft:rgba(138,180,255,.16);
-  --danger:#f87171;--shadow:0 6px 20px rgba(0,0,0,.35);
+  --danger:#f87171;--shadow:0 8px 22px rgba(0,0,0,.35);
 }
 :root[data-theme="emerald"]{
   color-scheme:light;
-  --bg:#eef5f0;--card:#ffffff;--ink:#132a1e;--muted:#4d6b59;--line:#9bb5a5;
-  --head:#166534;--head-ink:#fff;--input:#0f5132;--tot:#fef08a;
-  --row-alt:#f6fbf7;--hover:#e6f4ea;--accent-soft:rgba(22,101,52,.14);
-  --danger:#b91c1c;--shadow:0 4px 18px rgba(20,83,45,.08);
+  --bg:#eef5f0;--card:#ffffff;--ink:#132a1e;--muted:#4d6b59;--line:#b5cbbd;
+  --head:#166534;--head-ink:#fff;--input:#0f5132;--tot:#fef08a;--wk:#e9f2ec;
+  --row-alt:#f6fbf7;--hover:#e6f4ea;--accent-soft:rgba(22,101,52,.12);
+  --danger:#b91c1c;--shadow:0 6px 18px rgba(20,83,45,.08);
 }
 :root[data-theme="ocean"]{
   color-scheme:light;
-  --bg:#edf4f7;--card:#ffffff;--ink:#0f2933;--muted:#4b6a78;--line:#97b4c2;
-  --head:#0e7490;--head-ink:#fff;--input:#0369a1;--tot:#fde68a;
-  --row-alt:#f4fafc;--hover:#e4f3f8;--accent-soft:rgba(14,116,144,.14);
-  --danger:#dc2626;--shadow:0 4px 18px rgba(14,116,144,.08);
+  --bg:#edf4f7;--card:#ffffff;--ink:#0f2933;--muted:#4b6a78;--line:#b3c9d4;
+  --head:#0e7490;--head-ink:#fff;--input:#0369a1;--tot:#fde68a;--wk:#e6f0f4;
+  --row-alt:#f4fafc;--hover:#e4f3f8;--accent-soft:rgba(14,116,144,.12);
+  --danger:#dc2626;--shadow:0 6px 18px rgba(14,116,144,.08);
 }
 :root[data-theme="amber"]{
   color-scheme:light;
-  --bg:#f6f1e9;--card:#fffdf9;--ink:#2c1e12;--muted:#735c48;--line:#c8b8a6;
-  --head:#9a3412;--head-ink:#fff;--input:#92400e;--tot:#fde047;
-  --row-alt:#fbf7f0;--hover:#f5ebd9;--accent-soft:rgba(154,52,18,.13);
-  --danger:#b91c1c;--shadow:0 4px 18px rgba(124,45,18,.08);
+  --bg:#f6f1e9;--card:#fffdf9;--ink:#2c1e12;--muted:#735c48;--line:#d6c6b4;
+  --head:#9a3412;--head-ink:#fff;--input:#92400e;--tot:#fde047;--wk:#f5ece0;
+  --row-alt:#fbf7f0;--hover:#f5ebd9;--accent-soft:rgba(154,52,18,.11);
+  --danger:#b91c1c;--shadow:0 6px 18px rgba(124,45,18,.08);
 }
 :root[data-theme="plum"]{
   color-scheme:light;
-  --bg:#f2eff7;--card:#ffffff;--ink:#1e1633;--muted:#5e5478;--line:#b5abc9;
-  --head:#5b21b6;--head-ink:#fff;--input:#4c1d95;--tot:#fef08a;
-  --row-alt:#f8f6fc;--hover:#ede9fe;--accent-soft:rgba(91,33,182,.13);
-  --danger:#be123c;--shadow:0 4px 18px rgba(91,33,182,.08);
+  --bg:#f2eff7;--card:#ffffff;--ink:#1e1633;--muted:#5e5478;--line:#c7bfd9;
+  --head:#5b21b6;--head-ink:#fff;--input:#4c1d95;--tot:#fef08a;--wk:#efeaf8;
+  --row-alt:#f8f6fc;--hover:#ede9fe;--accent-soft:rgba(91,33,182,.11);
+  --danger:#be123c;--shadow:0 6px 18px rgba(91,33,182,.08);
 }
 :root[data-theme="midnight"]{
   color-scheme:dark;
   --bg:#090d16;--card:#111827;--ink:#e5e7eb;--muted:#9ca3af;--line:#334155;
-  --head:#0284c7;--head-ink:#f8fafc;--input:#38bdf8;--tot:#1e293b;
-  --row-alt:#151e2e;--hover:#1e293b;--accent-soft:rgba(56,189,248,.18);
-  --danger:#fb7185;--shadow:0 8px 24px rgba(0,0,0,.5);
+  --head:#0284c7;--head-ink:#f8fafc;--input:#38bdf8;--tot:#1e293b;--wk:#16202f;
+  --row-alt:#151e2e;--hover:#1e293b;--accent-soft:rgba(56,189,248,.16);
+  --danger:#fb7185;--shadow:0 10px 26px rgba(0,0,0,.5);
 }
 
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px;transition:background-color .2s ease,color .2s ease}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;transition:background-color .2s ease,color .2s ease}
 .wrap{max-width:1200px;margin:0 auto;padding:16px}
-.sheet{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--head);border-radius:8px;padding:16px;box-shadow:var(--shadow);transition:background-color .2s ease,border-color .2s ease}
-h1{font-size:18px;margin:0;text-align:center}
+.sheet{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--head);border-radius:14px;padding:18px;box-shadow:var(--shadow);transition:background-color .2s ease,border-color .2s ease}
+h1{font-size:19px;margin:0;text-align:center;letter-spacing:.5px}
+h2{font-size:14px;margin:4px 0 14px;text-align:center;letter-spacing:3px;color:var(--head)}
 .ce-head{display:inline-block;min-width:80px;outline:none;border-bottom:1px dashed var(--line);padding:0 4px}
 .ce-head:focus{border-bottom:2px solid var(--head);background:var(--accent-soft);border-radius:3px}
 .ce-head:empty::before{content:attr(data-placeholder);color:var(--muted);font-weight:normal}
-h1 .ce-head{font-size:18px;font-weight:bold}
-h2{font-size:15px;margin:4px 0 12px;text-align:center;letter-spacing:1px;color:var(--head)}
-.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
-.tools-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.theme-box{display:inline-flex;align-items:center;gap:6px;background:var(--row-alt);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink)}
+h1 .ce-head{font-size:19px;font-weight:bold}
+
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.tools-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.theme-box{display:inline-flex;align-items:center;gap:6px;background:var(--row-alt);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink)}
 .theme-box label{font-weight:bold;font-size:12px;white-space:nowrap}
 .theme-box select{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:none;outline:none;cursor:pointer;padding:2px 0}
-.head{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:12px 0}
-.field{display:flex;gap:8px;align-items:center}
-.field label{min-width:150px;font-weight:bold}
-input{font:inherit;color:var(--input);background:transparent;border:1px solid var(--line);border-radius:4px;padding:4px 6px;width:100%;min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,td select:focus,.ce:focus{outline:none;border-color:var(--head);box-shadow:0 0 0 2px var(--accent-soft)}
-input[readonly]{border-color:transparent;color:var(--ink);box-shadow:none}
-.scroll{overflow-x:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.navbtn,.pdfbtn,.addbtn{font:inherit;font-size:13px;font-weight:bold;border-radius:999px;cursor:pointer;transition:opacity .15s ease,transform .1s ease,border-color .15s ease;padding:7px 14px}
+.navbtn{background:var(--row-alt);color:var(--ink);border:1px solid var(--line)}
+.navbtn:hover{border-color:var(--head)}
+.pdfbtn,.addbtn{background:var(--head);color:var(--head-ink);border:none}
+.pdfbtn:hover,.addbtn:hover{opacity:.92}
+.navbtn:active,.pdfbtn:active,.addbtn:active{transform:translateY(1px)}
+.warn{border:1px solid var(--danger);background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:12px}
+.warn ul{margin:4px 0 0 18px;padding:0}
+
+/* header maklumat */
+.head{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin:14px 0;padding:14px;background:var(--row-alt);border:1px solid var(--line);border-radius:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-weight:bold;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+input{font:inherit;color:var(--input);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,.ce:focus{outline:none;border-color:var(--head);box-shadow:0 0 0 3px var(--accent-soft)}
+input[readonly]{border-color:transparent;color:var(--ink);background:transparent;box-shadow:none;font-weight:bold;padding-left:0}
+input.bad{border-color:var(--danger);box-shadow:0 0 0 2px rgba(220,38,38,.25)}
+
+/* ringkasan minggu */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--accent-soft);border-radius:10px;padding:10px 12px;text-align:center}
+.stat span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat b{display:inline-block;margin-top:4px;font-size:20px;color:var(--head);background:var(--tot);padding:2px 14px;border-radius:999px;min-width:60px}
+.stat b:empty::before{content:"0";color:var(--muted)}
+
+/* jadual (desktop) */
+.scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;min-width:1000px}
-th,td{border:1px solid var(--line);padding:3px;text-align:center;vertical-align:middle}
-th{background:var(--head);color:var(--head-ink);font-size:12px}
-tbody tr:not(.tot):nth-child(even){background:var(--row-alt)}
-tbody tr:not(.tot):hover{background:var(--hover)}
-tr.tot td{background:var(--card);font-weight:bold}
+th,td{border:1px solid var(--line);padding:4px;text-align:center;vertical-align:middle;background:var(--card)}
+th{background:var(--head);color:var(--head-ink);font-size:12px;font-weight:bold;padding:7px 4px}
+th small{display:block;font-weight:normal;font-size:11px;opacity:.9}
+tbody tr:not(.tot):nth-child(even) td{background:var(--row-alt)}
+tbody tr:not(.tot):hover td{background:var(--hover)}
+td.wknd,th.wknd{background:var(--wk)}
+th.wknd{background:var(--head);filter:brightness(.92)}
+tr.tot td{background:var(--card);font-weight:bold;font-size:12px;text-align:center!important}
 tr.tot td.v{background:var(--tot)}
-tr.tot td{text-align:center!important}
-td input[data-k="h"]{width:52px;text-align:center;padding:3px 2px;display:block;margin:0 auto}
-td select{width:100%;min-width:60px;font:inherit;font-size:11px;padding:2px;color:var(--input);background:transparent;border:1px solid var(--line);border-radius:3px;text-align:center;text-align-last:center;display:block;margin:0 auto}
+tr.tot td.over{color:var(--danger)}
+td.st,th.st{position:sticky;z-index:2}
+th.st{z-index:3}
+td.c1,th.c1{left:0;width:60px;min-width:60px}
+td.c2,th.c2{left:60px;min-width:160px}
+td.tl{position:sticky;left:0;z-index:2;text-align:left!important}
+td input[data-k="h"]{width:54px;text-align:center;padding:4px 2px;display:block;margin:0 auto}
+td select,.dc select{font:inherit;font-size:11px;padding:3px;color:var(--input);background:var(--card);border:1px solid var(--line);border-radius:5px;text-align:center;text-align-last:center;display:block;margin:3px auto 0;width:100%;min-width:56px}
 select option{background:var(--card);color:var(--ink)}
-.ce{min-width:70px;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;outline:none;border:1px solid var(--line);border-radius:3px;padding:3px 5px;color:var(--input);font-size:12px;word-break:break-word}
+.ce{min-width:70px;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;outline:none;border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:var(--input);font-size:12px;word-break:break-word;background:var(--card)}
 .ce[data-k="p"],.ce[data-k="r"]{min-width:150px}
 .ce[data-k="j"]{min-width:80px}
 td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-size:14px;line-height:1.4;letter-spacing:2px}
-.rm{background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0 2px}
-.addbtn{margin-top:12px;padding:8px 14px;font:inherit;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:5px;cursor:pointer;transition:opacity .15s ease,transform .1s ease}
-.addbtn:hover{opacity:.92}
-.addbtn:active{transform:translateY(1px)}
-.pdfbtn{padding:4px 10px;font:inherit;font-size:12px;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:5px;cursor:pointer}
-.pdfbtn:hover{opacity:.92}
-.legtitle{margin-top:14px;font-weight:bold;letter-spacing:1px;text-align:center;color:var(--head)}
-.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin-top:8px;font-size:12px;text-align:center}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;font-size:12px;gap:16px;text-align:center}
+.rm{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;padding:2px 4px;border-radius:4px}
+.rm:hover{background:var(--accent-soft)}
+.note{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* kad (telefon) */
+.cards{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card.sum{background:var(--accent-soft)}
+.chead{display:flex;justify-content:space-between;align-items:center;color:var(--head);font-size:15px;margin-bottom:4px}
+.lb{display:block;font-size:11px;color:var(--muted);margin-top:10px;text-transform:uppercase;letter-spacing:.5px}
+.card .ce{display:flex;justify-content:flex-start;text-align:left;width:100%;min-height:40px;margin-top:4px}
+.dr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.dr:last-child{border-bottom:none}
+.dn{font-weight:bold;font-size:13px;min-width:100px}
+.dn span{font-weight:normal;color:var(--muted);font-size:12px}
+.dc{display:flex;gap:6px;align-items:center}
+.dc input{width:76px;text-align:center}
+.dc select{width:90px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.tot-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:bold;background:var(--tot);padding:8px 10px;border-radius:8px}
+.sum-line{display:flex;justify-content:space-between;align-items:center;font-weight:bold;padding:6px 0;border-bottom:1px dashed var(--line);gap:8px;flex-wrap:wrap}
+
+.addbtn{margin-top:14px;padding:9px 16px}
+.legtitle{margin-top:18px;font-weight:bold;letter-spacing:1px;text-align:center;color:var(--head)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 16px;margin-top:10px;font-size:12px;text-align:center;background:var(--row-alt);border-radius:10px;padding:12px}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;font-size:12px;gap:16px;text-align:center}
 .sign{text-align:center;width:220px}
 .sign div{border-top:1px solid var(--ink);margin-top:40px;padding-top:4px}
-@media (max-width:640px){.head{grid-template-columns:1fr}.field label{min-width:120px}.legend{grid-template-columns:1fr 1fr}}
+
+@media (max-width:640px){
+  .wrap{padding:8px}
+  .sheet{padding:14px 12px;border-radius:12px}
+  h1{font-size:17px}
+  .tools{flex-direction:column;align-items:stretch;gap:8px}
+  .tools-right{justify-content:space-between}
+  .theme-box{flex:1}
+  .theme-box select{width:100%}
+  .bar{flex-direction:column;align-items:stretch}
+  .grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+  .navbtn,.pdfbtn,.addbtn{padding:11px 10px;font-size:13px;text-align:center}
+  .head{grid-template-columns:1fr;gap:12px;padding:12px}
+  input{font-size:16px;padding:9px}
+  .stats{gap:8px}
+  .stat b{font-size:17px}
+  .scroll table{display:none}
+  .cards{display:block}
+  .addbtn{width:100%}
+  .legend{grid-template-columns:1fr;font-size:12px}
+  .foot{flex-direction:column;align-items:stretch}
+  .sign{width:100%}
+}
+
 @media print{
   @page{size:A4 landscape;margin:5mm}
-  :root,:root[data-theme]{color-scheme:light;--card:#fff;--ink:#000;--line:#000;--head:#ddd;--head-ink:#000;--input:#000;--tot:#ffff66;--bg:#fff;--muted:#000;--row-alt:transparent;--hover:transparent;--accent-soft:transparent;--shadow:none}
+  :root,:root[data-theme]{color-scheme:light;--card:#fff;--ink:#000;--line:#000;--head:#ddd;--head-ink:#000;--input:#000;--tot:#fff;--wk:#fff;--bg:#fff;--muted:#000;--row-alt:transparent;--hover:transparent;--accent-soft:transparent;--shadow:none}
   body{background:#fff;color:#000;font-size:10px}
   .wrap{max-width:none;padding:0}
-  .sheet{border:none;border-top:none;padding:0;border-radius:0;box-shadow:none;zoom:.9}
+  .sheet{border:none;padding:0;border-radius:0;box-shadow:none;zoom:.9}
   .noprint{display:none!important}
-  h2,.legtitle{color:#000}
+  .cards{display:none!important}
+  .scroll table{display:table!important}
+  .scroll{border:none;overflow:visible}
+  td.st,th.st,td.tl{position:static!important}
+  tbody tr td{background:#fff!important}
+  th{background:#ddd!important;color:#000!important}
+  th small{color:#000}
+  h2,.legtitle,.chead{color:#000}
   td.lvcell{color:#000;background:transparent}
-  input,select{border:none!important;padding:0;appearance:none;-webkit-appearance:none;box-shadow:none!important}
-  .ce{border:none;padding:0 3px;min-height:18px}
+  .stats{margin-bottom:4px}
+  .stat{background:none;padding:0}
+  .stat b{background:none;font-size:11px;padding:0;color:#000}
+  input,select{border:none!important;padding:0;appearance:none;-webkit-appearance:none;box-shadow:none!important;background:transparent}
+  .ce{border:none;padding:0 3px;min-height:18px;background:transparent}
+  .note{display:block;color:#000;font-size:9px}
   table{min-width:0}
   th,td{padding:0 2px;line-height:1.1}
   h1{font-size:14px}
   h2{margin:0 0 4px;font-size:12px}
-  .head{margin:4px 0;gap:2px 12px}
+  .head{margin:4px 0;gap:2px 12px;padding:0;border:none;background:none}
+  .field label{font-size:9px;color:#000}
   .legtitle{margin-top:6px}
-  .legend{margin-top:2px}
+  .legend{margin-top:2px;padding:0;background:none}
   .foot{margin-top:6px}
   .sign div{margin-top:14px}
   .legend,.foot{font-size:9px}
-  .field label{min-width:100px}
 }
 </style>
 </head>
@@ -149,8 +230,7 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
   <div class="tools noprint">
     <span>Data disimpan automatik dalam pelayar ini.</span>
     <div class="tools-right">
-      <span>Untuk PDF: tekan <b>Ctrl+P</b> (Cmd+P), pilih <b>Save as PDF</b> dan orientasi landskap.</span>
-      <button id="pdfbtn" class="pdfbtn noprint" type="button">Simpan sebagai PDF</button>
+      <button id="pdfbtn" class="pdfbtn" type="button">🖨 Simpan sebagai PDF</button>
       <span class="theme-box">
         <label for="theme">Tema:</label>
         <select id="theme" aria-label="Pilih tema warna">
@@ -167,22 +247,45 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
     </div>
   </div>
 
+  <div class="bar noprint">
+    <div class="grp">
+      <button id="prevw" class="navbtn" type="button">◀ Minggu Sebelum</button>
+      <button id="thisw" class="navbtn" type="button">📍 Minggu Ini</button>
+      <button id="nextw" class="navbtn" type="button">Minggu Seterusnya ▶</button>
+    </div>
+    <div class="grp">
+      <button id="expbtn" class="navbtn" type="button">⬇ Eksport JSON</button>
+      <button id="impbtn" class="navbtn" type="button">⬆ Import JSON</button>
+      <input type="file" id="impfile" accept="application/json,.json" hidden>
+    </div>
+  </div>
+
+  <div class="warn noprint" id="warn" hidden></div>
+
   <h1><span id="company" class="ce-head" contenteditable="true" data-placeholder="NAMA SYARIKAT"></span></h1>
   <h2>TIME SHEET</h2>
 
   <div class="head">
-    <div class="field"><label for="name">Nama:</label><input id="name"></div>
-    <div class="field"><label for="wk">Minggu Mula (Isnin):</label><input type="date" id="wk"></div>
-    <div class="field"><label for="pos">Jawatan:</label><input id="pos"></div>
-    <div class="field"><label for="range">Minggu:</label><input id="range" readonly></div>
-    <div class="field"><label for="dept">Jabatan:</label><input id="dept"></div>
+    <div class="field"><label for="name">Nama</label><input id="name"></div>
+    <div class="field"><label for="pos">Jawatan</label><input id="pos"></div>
+    <div class="field"><label for="dept">Jabatan</label><input id="dept"></div>
+    <div class="field"><label for="wk">Minggu mula (Isnin)</label><input type="date" id="wk"></div>
+    <div class="field"><label for="range">Tempoh minggu</label><input id="range" readonly></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>Jumlah minggu</span><b data-f="wt"></b></div>
+    <div class="stat"><span>Normal (maks 40)</span><b data-f="wn"></b></div>
+    <div class="stat"><span>Lebih masa</span><b data-f="we"></b></div>
   </div>
 
   <div class="scroll"><table id="t"></table></div>
+  <div class="cards" id="cards"></div>
+  <div class="note">Normal maks 8 jam sehari (4 jam jika cuti setengah hari) dan 40 jam seminggu. Sabtu dan Ahad, semua jam dikira lebih masa.</div>
 
-  <div class="noprint"><button id="addp" class="addbtn">+ Tambah Projek</button></div>
+  <div class="noprint"><button id="addp" class="addbtn" type="button">+ Tambah Projek</button></div>
 
-  <div class="legtitle">LEGEND OF DUTIES:</div>
+  <div class="legtitle">LEGEND OF DUTIES</div>
   <div class="legend">
     <div>A- DESIGN WORKS</div><div>D- DRAFTING WORKS</div><div>G- RESEARCH</div>
     <div>B- REPORT WRITING</div><div>E- ADMINISTRATIVE WORKS</div><div>H- ATTENDING MEETING</div>
@@ -196,223 +299,405 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
 </div></div>
 
 <script>
-const KEY = 'timesheet-perunding-v3';
-const OLD_KEY = 'timesheet-perunding-none';
+const KEY = 'timesheet-perunding-v4';
+const OLD_KEY = 'timesheet-perunding-v3';
+const OLDEST_KEY = 'timesheet-perunding-none';
 const THEME_KEY = 'timesheet-perunding-theme';
 const DAYS = ['ISNIN','SELASA','RABU','KHAMIS','JUMAAT','SABTU','AHAD'];
 const MON = ['JAN','FEB','MAC','APR','MEI','JUN','JUL','OGO','SEP','OKT','NOV','DIS'];
 const LEAVE_OPTS = ['','AL','ML','EL','PH'];
 const DUTY_OPTS = [['','-'],['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F'],['G','G'],['H','H'],['J','J']];
+const MAX_DAY = 16;
+const CAP_FULL = 8;
+const CAP_HALF = 4;
+const DEFAULT_ROWS = 6;
 
-function applyTheme(t){
-  const val = t || 'auto';
-  document.documentElement.setAttribute('data-theme', val);
-  const sel = document.getElementById('theme');
-  if (sel) sel.value = val;
-  try { localStorage.setItem(THEME_KEY, val); } catch (e) {}
-}
-
-function mondayISO(){
-  const d = new Date();
+/* ---------- utiliti tarikh ---------- */
+const pad = n => String(n).padStart(2,'0');
+function toISO(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function isISO(s){ return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+function parseISO(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); }
+function mondayOf(iso){
+  const d = parseISO(iso);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  return toISO(d);
 }
-function blankRow(p='', j=''){ return {p, j, h:['','','','','','',''], d:['','','','','','',''], v:'', r:''}; }
-function defaultState(){
+function shiftWeek(iso, n){ const d = parseISO(iso); d.setDate(d.getDate() + 7*n); return toISO(d); }
+function todayMonday(){ return mondayOf(toISO(new Date())); }
+function startWeek(iso){ return isISO(iso) ? mondayOf(iso) : todayMonday(); }
+function addDays(iso, n){
+  const d = parseISO(iso); d.setDate(d.getDate() + n);
+  return {d:d.getDate(), m:MON[d.getMonth()], y:d.getFullYear()};
+}
+
+/* ---------- struktur data ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const fmt = x => x ? String(Math.round(x*100)/100) : '';
+
+function blankRow(){ return {p:'', j:'', h:Array(7).fill(''), d:Array(7).fill(''), v:'', r:''}; }
+function blankWeek(){ return {leave:Array(7).fill(''), leaveDur:Array(7).fill('1'), rows:Array.from({length:DEFAULT_ROWS}, blankRow)}; }
+function defaultProfile(){ return {company:'', name:'', pos:'', dept:'', docref:''}; }
+
+function normWeek(w){
+  w = w || {};
+  const rows = Array.isArray(w.rows) && w.rows.length ? w.rows : [blankRow()];
   return {
-    name:'', pos:'', dept:'', page:'', wk:mondayISO(),
-    leave:['','','','','','',''], leaveDur:['1','1','1','1','1','1','1'],
-    rows:[
-      blankRow(), blankRow(), blankRow(), blankRow(), blankRow(), blankRow()
-    ]
+    leave: Array.from({length:7}, (_,j) => (w.leave && w.leave[j]) || ''),
+    leaveDur: Array.from({length:7}, (_,j) => (w.leaveDur && w.leaveDur[j]) || '1'),
+    rows: rows.map(r => ({
+      p: r.p || '', j: r.j || '', v: r.v || '', r: r.r || '',
+      h: Array.from({length:7}, (_,k) => (r.h && r.h[k] != null) ? String(r.h[k]) : ''),
+      d: Array.from({length:7}, (_,k) => (r.d && r.d[k]) || '')
+    }))
   };
 }
 
-let state = defaultState();
-try {
-  const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
-  const s = raw && JSON.parse(raw);
-  if (s && Array.isArray(s.rows)) {
-    state = s;
-    state.leave = state.leave || Array(7).fill('');
-    state.leaveDur = state.leaveDur || Array(7).fill('1');
-    state.rows.forEach(r => {
-      r.d = r.d || Array(7).fill('');
-    });
-  }
-} catch (e) {}
-
-const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const fmt = x => x ? String(Math.round(x*100)/100) : '';
-const $ = id => document.getElementById(id);
-
-function isFull(j){ return !!state.leave[j] && state.leaveDur[j] === '1'; }
-function hrs(i, j){ return isFull(j) ? 0 : (parseFloat(state.rows[i].h[j]) || 0); }
-
-function addDays(iso, n){
-  const [y,m,d] = iso.split('-').map(Number);
-  const x = new Date(y, m-1, d+n);
-  return {d:x.getDate(), m:MON[x.getMonth()], y:x.getFullYear()};
+function normalizeStore(s){
+  s = (s && typeof s === 'object') ? s : {};
+  s.profile = Object.assign(defaultProfile(), s.profile || {});
+  s.weeks = s.weeks && typeof s.weeks === 'object' ? s.weeks : {};
+  Object.keys(s.weeks).forEach(k => { s.weeks[k] = normWeek(s.weeks[k]); });
+  return s;
 }
 
-function buildTable(){
-  let h = '<thead><tr><th rowspan="2">ITEM</th><th rowspan="2">PROJECT</th><th rowspan="2">JOB NUMBER</th>';
-  DAYS.forEach(d => h += `<th>${d}</th>`);
-  h += '<th rowspan="2">JUMLAH JAM</th><th rowspan="2">DISAHKAN OLEH</th><th rowspan="2">REMARKS</th></tr><tr>';
-  DAYS.forEach((d,j) => h += `<th id="hd${j}"></th>`);
-  h += '</tr></thead><tbody>';
+function loadStore(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return normalizeStore(JSON.parse(raw));
+    const oldRaw = localStorage.getItem(OLD_KEY) || localStorage.getItem(OLDEST_KEY);
+    const old = oldRaw && JSON.parse(oldRaw);
+    if (old && Array.isArray(old.rows)) {
+      const s = normalizeStore({
+        profile:{company:old.company, name:old.name, pos:old.pos, dept:old.dept, docref:old.docref},
+        weeks:{},
+        lastWeek:old.wk
+      });
+      if (isISO(old.wk)) s.weeks[mondayOf(old.wk)] = normWeek(old);
+      return s;
+    }
+  } catch (e) {}
+  return normalizeStore({});
+}
 
-  const n = state.rows.length;
-  state.rows.forEach((r,i) => {
-    h += `<tr><td>${i+1} <button class="rm noprint" data-rm="${i}" title="Buang projek">\u2715</button></td>`
-      + `<td><div class="ce" contenteditable="true" data-k="p" data-i="${i}">${esc(r.p)}</div></td>`
-      + `<td><div class="ce" contenteditable="true" data-k="j" data-i="${i}">${esc(r.j)}</div></td>`;
+let store = loadStore();
+let wk = startWeek(store.lastWeek);
+
+function W(){
+  if (!store.weeks[wk]) store.weeks[wk] = blankWeek();
+  return store.weeks[wk];
+}
+function hasData(w){
+  return w.leave.some(Boolean) || w.rows.some(r =>
+    r.p.trim() || r.j.trim() || r.v.trim() || r.r.trim() ||
+    r.h.some(x => String(x).trim()) || r.d.some(Boolean));
+}
+function save(){
+  store.lastWeek = wk;
+  Object.keys(store.weeks).forEach(k => {
+    if (k !== wk && !hasData(store.weeks[k])) delete store.weeks[k];
+  });
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+}
+
+/* ---------- pengiraan ---------- */
+function parseHour(raw){
+  const s = String(raw ?? '').trim().replace(',', '.');
+  if (s === '') return {v:0, ok:true};
+  if (!/^(\d+(\.\d+)?|\.\d+)$/.test(s)) return {v:0, ok:false};
+  const v = parseFloat(s);
+  if (v > 24) return {v:0, ok:false};
+  return {v, ok:true};
+}
+function isFull(j){ const w = W(); return !!w.leave[j] && w.leaveDur[j] === '1'; }
+function isHalf(j){ const w = W(); return !!w.leave[j] && w.leaveDur[j] === '0.5'; }
+function hrs(i, j){ return isFull(j) ? 0 : parseHour(W().rows[i].h[j]).v; }
+const rowName = i => (W().rows[i].p || '').trim() || `Projek ${i+1}`;
+
+/* ---------- komponen paparan ---------- */
+function applyTheme(t){
+  const val = t || 'auto';
+  document.documentElement.setAttribute('data-theme', val);
+  const sel = $('theme');
+  if (sel) sel.value = val;
+  try { localStorage.setItem(THEME_KEY, val); } catch (e) {}
+}
+const ceDiv = (k, i, val) => `<div class="ce" contenteditable="true" data-k="${k}" data-i="${i}">${esc(val)}</div>`;
+const rmBtn = (i, n) => n > 1 ? ` <button class="rm noprint" data-rm="${i}" title="Buang projek" type="button">\u2715</button>` : '';
+const dutyHidden = (r, j) => String(r.h[j]).trim() ? '' : 'display:none';
+const dayCtrl = (r, i, j) => `<input type="text" inputmode="decimal" data-k="h" data-i="${i}" data-d="${j}" value="${esc(r.h[j])}">`
+  + `<select data-k="dc" data-i="${i}" data-d="${j}" style="${dutyHidden(r,j)}">${DUTY_OPTS.map(o => `<option value="${o[0]}"${r.d[j]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+const leaveCtrl = (w, j) => `<select data-k="lv" data-d="${j}">${LEAVE_OPTS.map(o => `<option value="${o}"${w.leave[j]===o?' selected':''}>${o||'-'}</option>`).join('')}</select>`
+  + `<select data-k="ld" data-d="${j}"><option value="1"${w.leaveDur[j]==='1'?' selected':''}>1 hari</option><option value="0.5"${w.leaveDur[j]==='0.5'?' selected':''}>\u00bd hari</option></select>`;
+
+function buildTable(){
+  const w = W(), n = w.rows.length;
+  let h = '<thead><tr><th class="st c1">ITEM</th><th class="st c2">PROJECT</th><th>JOB NUMBER</th>';
+  DAYS.forEach((d,j) => h += `<th class="${j>4?'wknd':''}">${d}<small data-dl="${j}"></small></th>`);
+  h += '<th>JUMLAH JAM</th><th>DISAHKAN OLEH</th><th>REMARKS</th></tr></thead><tbody>';
+
+  w.rows.forEach((r,i) => {
+    h += `<tr><td class="st c1">${i+1}${rmBtn(i,n)}</td>`
+      + `<td class="st c2">${ceDiv('p',i,r.p)}</td><td>${ceDiv('j',i,r.j)}</td>`;
     for (let j=0;j<7;j++){
       if (isFull(j)){
-        if (i === 0) h += `<td rowspan="${n}" class="lvcell">${state.leave[j].split('').join('<br>')}</td>`;
+        if (i === 0) h += `<td rowspan="${n}" class="lvcell">${w.leave[j].split('').join('<br>')}</td>`;
       } else {
-        h += `<td><input type="text" inputmode="decimal" data-k="h" data-i="${i}" data-d="${j}" value="${esc(r.h[j])}">`
-          + `<select data-k="dc" data-i="${i}" data-d="${j}" style="visibility:${String(r.h[j]).trim()?'visible':'hidden'}">${DUTY_OPTS.map(o => `<option value="${o[0]}"${r.d[j]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></td>`;
+        h += `<td class="${j>4?'wknd':''}">${dayCtrl(r,i,j)}</td>`;
       }
     }
-    h += `<td id="rt${i}"></td>`
-      + `<td><div class="ce" contenteditable="true" data-k="v" data-i="${i}">${esc(r.v)}</div></td>`
-      + `<td><div class="ce" contenteditable="true" data-k="r" data-i="${i}">${esc(r.r)}</div></td></tr>`;
+    h += `<td data-f="rt${i}"></td><td>${ceDiv('v',i,r.v)}</td><td>${ceDiv('r',i,r.r)}</td></tr>`;
   });
 
-  h += '<tr class="tot"><td colspan="3">CUTI</td>';
-  for (let j=0;j<7;j++){
-    h += `<td><select data-k="lv" data-d="${j}">${LEAVE_OPTS.map(o => `<option value="${o}"${state.leave[j]===o?' selected':''}>${o||'-'}</option>`).join('')}</select>`
-      + `<select data-k="ld" data-d="${j}"><option value="1"${state.leaveDur[j]==='1'?' selected':''}>1 hari</option><option value="0.5"${state.leaveDur[j]==='0.5'?' selected':''}>\u00bd hari</option></select></td>`;
-  }
+  h += '<tr class="tot"><td colspan="3" class="tl">CUTI</td>';
+  for (let j=0;j<7;j++) h += `<td class="${j>4?'wknd':''}">${leaveCtrl(w,j)}</td>`;
   h += '<td colspan="3"></td></tr>';
 
-  h += '<tr class="tot"><td colspan="3">JUMLAH JAM SEHARI</td>';
-  for (let j=0;j<7;j++) h += `<td class="v" id="dt${j}"></td>`;
+  h += '<tr class="tot"><td colspan="3" class="tl">JUMLAH JAM</td>';
+  for (let j=0;j<7;j++) h += `<td class="v" data-f="dt${j}"></td>`;
   h += '<td colspan="3"></td></tr>';
 
-  h += '<tr class="tot"><td colspan="3">JAM NORMAL (maks 8 jam)</td>';
-  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="dn${j}"></td>` : `<td class="v" id="dn${j}">-</td>`;
+  h += '<tr class="tot"><td colspan="3" class="tl">NORMAL</td>';
+  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" data-f="dn${j}"></td>` : '<td class="wknd"></td>';
   h += '<td colspan="3"></td></tr>';
 
-  h += '<tr class="tot"><td colspan="3">JAM LEBIH MASA</td>';
-  for (let j=0;j<7;j++) h += `<td class="v" id="de${j}"></td>`;
+  h += '<tr class="tot"><td colspan="3" class="tl">LEBIH MASA</td>';
+  for (let j=0;j<7;j++) h += `<td class="v" data-f="de${j}"></td>`;
   h += '<td colspan="3"></td></tr>';
 
-  h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY HOURS</td><td class="v" id="wt"></td><td colspan="2"></td></tr>';
-  h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY NORMAL WORKING HOURS (maks 40 jam)</td><td class="v" id="wn"></td><td colspan="2"></td></tr>';
-  h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY EXTRA WORKING HOURS</td><td class="v" id="we"></td><td colspan="2"></td></tr>';
   h += '</tbody>';
   $('t').innerHTML = h;
 }
 
-function updateDates(){
-  if (!state.wk) { $('range').value = ''; return; }
+function buildCards(){
+  const w = W(), n = w.rows.length;
+  let c = '';
+  w.rows.forEach((r,i) => {
+    c += `<div class="card"><div class="chead"><span>Projek ${i+1}</span>${rmBtn(i,n)}</div>`
+      + `<span class="lb">Projek</span>${ceDiv('p',i,r.p)}`
+      + `<span class="lb">Job Number</span>${ceDiv('j',i,r.j)}`;
+    for (let j=0;j<7;j++){
+      c += `<div class="dr"><span class="dn">${DAYS[j]} <span data-dl="${j}"></span></span>`;
+      c += isFull(j) ? '<span class="muted">Cuti penuh</span>' : `<div class="dc">${dayCtrl(r,i,j)}</div>`;
+      c += '</div>';
+    }
+    c += `<div class="tot-row"><span>JUMLAH</span><span data-f="rt${i}"></span></div>`
+      + `<span class="lb">Disahkan oleh</span>${ceDiv('v',i,r.v)}`
+      + `<span class="lb">Remarks</span>${ceDiv('r',i,r.r)}</div>`;
+  });
+
+  c += '<div class="card"><div class="chead"><span>CUTI</span></div>';
+  for (let j=0;j<7;j++) c += `<div class="dr"><span class="dn">${DAYS[j]} <span data-dl="${j}"></span></span><div class="dc">${leaveCtrl(w,j)}</div></div>`;
+  c += '</div>';
+
+  c += '<div class="card sum"><div class="chead"><span>RINGKASAN HARI</span></div>';
   for (let j=0;j<7;j++){
-    const x = addDays(state.wk, j);
-    $('hd'+j).textContent = x.d + ' ' + x.m;
+    const normal = j<5 ? `Normal <b data-f="dn${j}"></b> · ` : '';
+    c += `<div class="sum-line"><span>${DAYS[j]}</span><span class="muted">${normal}Lebih masa <b data-f="de${j}"></b> · Jumlah <b data-f="dt${j}"></b></span></div>`;
   }
-  const s = addDays(state.wk, 0), e = addDays(state.wk, 6);
+  c += '</div>';
+
+  $('cards').innerHTML = c;
+}
+
+function buildAll(){ buildTable(); buildCards(); }
+
+function setF(key, val){
+  document.querySelectorAll(`[data-f="${key}"]`).forEach(el => el.textContent = val);
+}
+
+function updateDates(){
+  for (let j=0;j<7;j++){
+    const x = addDays(wk, j);
+    document.querySelectorAll(`[data-dl="${j}"]`).forEach(el => el.textContent = x.d + ' ' + x.m);
+  }
+  const s = addDays(wk, 0), e = addDays(wk, 6);
   $('range').value = `${s.d} ${s.m} ${s.y} - ${e.d} ${e.m} ${e.y}`;
 }
 
+function showWarnings(list){
+  const box = $('warn');
+  box.hidden = !list.length;
+  box.innerHTML = list.length
+    ? '<b>Semak semula:</b><ul>' + list.map(m => `<li>${esc(m)}</li>`).join('') + '</ul>'
+    : '';
+}
+
 function recalc(){
-  const dayT = [0,0,0,0,0,0,0];
-  state.rows.forEach((r,i) => {
+  const w = W();
+  const dayT = Array(7).fill(0);
+  const problems = new Set();
+
+  document.querySelectorAll('input[data-k="h"]').forEach(el => {
+    const p = parseHour(el.value);
+    el.classList.toggle('bad', !p.ok);
+    if (!p.ok && el.value.trim()){
+      const i = +el.dataset.i, j = +el.dataset.d;
+      problems.add(`Jam tidak sah "${el.value}" untuk ${rowName(i)} pada ${DAYS[j]}. Guna nombor seperti 8 atau 7.5.`);
+    }
+  });
+
+  w.rows.forEach((r,i) => {
     let s = 0;
     for (let j=0;j<7;j++){ const v = hrs(i,j); dayT[j] += v; s += v; }
-    $('rt'+i).textContent = fmt(s);
+    setF('rt'+i, fmt(s));
   });
+
   let wt = 0, wn = 0;
   dayT.forEach((v,j) => {
     wt += v;
-    $('dt'+j).textContent = fmt(v);
+    setF('dt'+j, fmt(v));
+    document.querySelectorAll(`[data-f="dt${j}"]`).forEach(el => el.classList.toggle('over', v > MAX_DAY));
+    if (v > MAX_DAY) problems.add(`Jumlah jam ${DAYS[j]} ialah ${fmt(v)} (melebihi ${MAX_DAY} jam). Semak semula.`);
     if (j < 5){
-      const normal = Math.min(v, 8);
+      const normal = Math.min(v, isHalf(j) ? CAP_HALF : CAP_FULL);
       wn += normal;
-      $('dn'+j).textContent = fmt(normal);
-      $('de'+j).textContent = fmt(v - normal);
+      setF('dn'+j, fmt(normal));
+      setF('de'+j, fmt(v - normal));
     } else {
-      // Sabtu & Ahad: semua jam = lebih masa
-      $('de'+j).textContent = fmt(v);
+      setF('de'+j, fmt(v));
     }
   });
-  const we = wt - wn;
-  $('wt').textContent = fmt(wt);
-  $('wn').textContent = fmt(wn);
-  $('we').textContent = fmt(we);
+
+  setF('wt', fmt(wt));
+  setF('wn', fmt(wn));
+  setF('we', fmt(wt - wn));
+  showWarnings([...problems]);
 }
 
-function save(){
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+function fillProfile(){
+  $('name').value = store.profile.name || '';
+  $('pos').value = store.profile.pos || '';
+  $('dept').value = store.profile.dept || '';
+  $('company').textContent = store.profile.company || '';
+  $('docref').textContent = store.profile.docref || '';
 }
 
 function rebuild(){
-  buildTable();
+  buildAll();
   updateDates();
   recalc();
   save();
 }
 
+function goWeek(iso){
+  wk = startWeek(iso);
+  $('wk').value = wk;
+  W();
+  rebuild();
+}
+
+/* Samakan nilai antara paparan jadual dan kad */
+function syncPeers(t){
+  const k = t.dataset.k, i = t.dataset.i;
+  if (k === 'h'){
+    document.querySelectorAll(`input[data-k="h"][data-i="${i}"][data-d="${t.dataset.d}"]`).forEach(p => { if (p !== t) p.value = t.value; });
+    document.querySelectorAll(`select[data-k="dc"][data-i="${i}"][data-d="${t.dataset.d}"]`).forEach(s => s.style.display = t.value.trim() ? '' : 'none');
+  } else {
+    document.querySelectorAll(`.ce[data-k="${k}"][data-i="${i}"]`).forEach(p => { if (p !== t) p.textContent = t.textContent; });
+  }
+}
+
+/* ---------- peristiwa ---------- */
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'company' || t.id === 'docref'){ store.profile[t.id] = t.textContent; save(); return; }
+  if (t.id === 'name' || t.id === 'pos' || t.id === 'dept'){ store.profile[t.id] = t.value; save(); return; }
   const k = t.dataset.k;
-  if (t.id === 'company' || t.id === 'docref') {
-    state[t.id] = t.textContent;
-    save();
-    return;
-  }
-  if (!k) {
-    if (['name','pos','dept','page','wk'].includes(t.id)) {
-      state[t.id] = t.value;
-      if (t.id === 'wk') updateDates();
-      recalc(); save();
-    }
-    return;
-  }
-  const r = state.rows[+t.dataset.i];
+  if (!k) return;
+  const r = W().rows[+t.dataset.i];
   if (!r) return;
-  if (k === 'h') { r.h[+t.dataset.d] = t.value; t.nextElementSibling.style.visibility = t.value.trim() ? 'visible' : 'hidden'; }
-  else if (k === 'p' || k === 'j' || k === 'v' || k === 'r') r[k] = t.textContent;
+  if (k === 'h') r.h[+t.dataset.d] = t.value;
+  else if (['p','j','v','r'].includes(k)) r[k] = t.textContent;
   else return;
-  recalc(); save();
+  syncPeers(t);
+  recalc();
+  save();
 });
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'theme') { applyTheme(t.value); return; }
+  if (t.id === 'theme'){ applyTheme(t.value); return; }
+  if (t.id === 'wk'){ if (isISO(t.value)) goWeek(t.value); return; }
   const k = t.dataset.k;
-  if (k === 'dc') { state.rows[+t.dataset.i].d[+t.dataset.d] = t.value; save(); }
-  else if (k === 'lv') { state.leave[+t.dataset.d] = t.value; rebuild(); }
-  else if (k === 'ld') { state.leaveDur[+t.dataset.d] = t.value; rebuild(); }
+  const w = W();
+  if (k === 'dc'){ w.rows[+t.dataset.i].d[+t.dataset.d] = t.value; save(); }
+  else if (k === 'lv'){ w.leave[+t.dataset.d] = t.value; rebuild(); }
+  else if (k === 'ld'){ w.leaveDur[+t.dataset.d] = t.value; rebuild(); }
 });
 
 document.addEventListener('click', e => {
   const b = e.target.closest('.rm');
-  if (b) {
-    state.rows.splice(+b.dataset.rm, 1);
+  if (!b) return;
+  const w = W();
+  if (w.rows.length > 1){
+    w.rows.splice(+b.dataset.rm, 1);
     rebuild();
   }
 });
 
 $('addp').addEventListener('click', () => {
-  state.rows.push(blankRow());
+  W().rows.push(blankRow());
   rebuild();
 });
 
+$('prevw').addEventListener('click', () => goWeek(shiftWeek(wk, -1)));
+$('nextw').addEventListener('click', () => goWeek(shiftWeek(wk, 1)));
+$('thisw').addEventListener('click', () => goWeek(todayMonday()));
+
 $('pdfbtn').addEventListener('click', () => window.print());
 
-try { applyTheme(localStorage.getItem(THEME_KEY) || 'auto'); } catch (e) { applyTheme('auto'); }
+// Nama fail PDF diambil daripada tajuk dokumen
+const ORIG_TITLE = document.title;
+function printTitle(){
+  const safe = s => String(s || '').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim();
+  const who = safe(store.profile.name) || 'Tanpa Nama';
+  return safe(`Timesheet ${who} ${$('range').value}`);
+}
+window.addEventListener('beforeprint', () => { document.title = printTitle(); });
+window.addEventListener('afterprint', () => { document.title = ORIG_TITLE; });
 
-buildTable();
-$('name').value = state.name;
-$('pos').value = state.pos;
-$('dept').value = state.dept;
-$('company').textContent = state.company || '';
-$('docref').textContent = state.docref || '';
-$('wk').value = state.wk;
-updateDates();
-recalc();
+// Eksport sandaran JSON
+$('expbtn').addEventListener('click', () => {
+  save();
+  const blob = new Blob([JSON.stringify(store, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `timesheet-backup-${toISO(new Date())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+// Import sandaran JSON
+$('impbtn').addEventListener('click', () => $('impfile').click());
+$('impfile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+    if (!data || typeof data !== 'object' || !data.profile || !data.weeks) throw new Error('format');
+  } catch (err) {
+    alert('Fail tidak sah atau rosak. Sila pilih fail sandaran JSON yang dieksport dari aplikasi ini.');
+    return;
+  }
+  if (!confirm('Gantikan semua data dalam pelayar ini dengan fail sandaran?')) return;
+  store = normalizeStore(data);
+  wk = startWeek(store.lastWeek);
+  fillProfile();
+  goWeek(wk);
+});
+
+/* ---------- mula ---------- */
+try { applyTheme(localStorage.getItem(THEME_KEY) || 'auto'); } catch (e) { applyTheme('auto'); }
+fillProfile();
+$('wk').value = wk;
+W();
+rebuild();
 </script>
 </body>
 </html>
