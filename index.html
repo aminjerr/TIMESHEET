@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Sheet Mingguan</title>
+<meta name="claude:search" content="Weekly time sheet web app. Enter daily project hours from Monday to Sunday, choose duty codes and leave (AL, ML, EL, PH, full or half day), with automatic normal and overtime totals. Prints to A4 landscape PDF.">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#111;--muted:#555;--line:#9aa0a6;--head:#1f4e79;--head-ink:#fff;--input:#0b3ea8;--tot:#ffff66}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;--head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;--head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+h1{font-size:18px;margin:0;text-align:center}
+.ce-head{display:inline-block;min-width:80px;outline:none;border-bottom:1px dashed var(--line);padding:0 4px}
+.ce-head:empty::before{content:attr(data-placeholder);color:var(--muted);font-weight:normal}
+h1 .ce-head{font-size:18px;font-weight:bold}
+h2{font-size:15px;margin:4px 0 12px;text-align:center;letter-spacing:1px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;color:var(--muted);font-size:12px}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:12px 0}
+.field{display:flex;gap:8px;align-items:center}
+.field label{min-width:150px;font-weight:bold}
+input{font:inherit;color:var(--input);background:transparent;border:1px solid var(--line);border-radius:3px;padding:4px 6px;width:100%;min-width:0}
+input[readonly]{border-color:transparent;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1000px}
+th,td{border:1px solid var(--line);padding:3px;text-align:center;vertical-align:middle}
+th{background:var(--head);color:var(--head-ink);font-size:12px}
+tr.tot td{background:var(--card);font-weight:bold}
+tr.tot td.v{background:var(--tot)}
+tr.tot td{text-align:center!important}
+td input[data-k="h"]{width:52px;text-align:center;padding:3px 2px;display:block;margin:0 auto}
+td select{width:100%;min-width:60px;font:inherit;font-size:11px;padding:2px;color:var(--input);background:transparent;border:1px solid var(--line);border-radius:3px;text-align:center;text-align-last:center;display:block;margin:0 auto}
+.ce{min-width:70px;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;outline:none;border:1px solid var(--line);border-radius:3px;padding:3px 5px;color:var(--input);font-size:12px;word-break:break-word}
+.ce[data-k="p"],.ce[data-k="r"]{min-width:150px}
+.ce[data-k="j"]{min-width:80px}
+td.lvcell{font-weight:bold;color:var(--input);font-size:14px;line-height:1.4;letter-spacing:2px}
+.rm{background:none;border:none;color:#c33;cursor:pointer;font-size:12px;padding:0 2px}
+.addbtn{margin-top:12px;padding:8px 14px;font:inherit;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:4px;cursor:pointer}
+.legtitle{margin-top:14px;font-weight:bold;letter-spacing:1px;text-align:center}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin-top:8px;font-size:12px;text-align:center}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;font-size:12px;gap:16px;text-align:center}
+.sign{text-align:center;width:220px}
+.sign div{border-top:1px solid var(--ink);margin-top:40px;padding-top:4px}
+@media (max-width:640px){.head{grid-template-columns:1fr}.field label{min-width:120px}.legend{grid-template-columns:1fr 1fr}}
+@media print{
+  @page{size:A4 landscape;margin:5mm}
+  body{background:#fff;color:#000;font-size:10px}
+  .wrap{max-width:none;padding:0}
+  .sheet{border:none;padding:0;border-radius:0}
+  .noprint{display:none!important}
+  :root{--card:#fff;--ink:#000;--line:#000;--head:#ddd;--head-ink:#000;--input:#000;--tot:#ffff66;--bg:#fff;--muted:#000}
+  input,select{border:none!important;padding:0;appearance:none;-webkit-appearance:none}
+  .ce{border:none;padding:0}
+  table{min-width:0}
+  th,td{padding:0 2px;line-height:1.1}
+  h1{font-size:14px}
+  h2{margin:0 0 4px;font-size:12px}
+  .head{margin:4px 0;gap:2px 12px}
+  .sheet{zoom:.9}
+  .ce{min-height:18px;padding:0 3px}
+  .legtitle{margin-top:6px}
+  .legend{margin-top:2px}
+  .foot{margin-top:6px}
+  .sign div{margin-top:14px}
+  .legend,.foot{font-size:9px}
+  .field label{min-width:100px}
+}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="sheet">
+  <div class="tools noprint">
+    <span>Data disimpan automatik dalam pelayar ini.</span>
+    <span>Untuk PDF: tekan <b>Ctrl+P</b> (Cmd+P), pilih <b>Save as PDF</b> dan orientasi landskap.</span>
+  </div>
+
+  <h1><span id="company" class="ce-head" contenteditable="true" data-placeholder="NAMA SYARIKAT"></span></h1>
+  <h2>TIME SHEET</h2>
+
+  <div class="head">
+    <div class="field"><label for="name">Nama:</label><input id="name"></div>
+    <div class="field"><label for="wk">Minggu Mula (Isnin):</label><input type="date" id="wk"></div>
+    <div class="field"><label for="pos">Jawatan:</label><input id="pos"></div>
+    <div class="field"><label for="range">Minggu:</label><input id="range" readonly></div>
+    <div class="field"><label for="dept">Jabatan:</label><input id="dept"></div>
+  </div>
+
+  <div class="scroll"><table id="t"></table></div>
+
+  <div class="noprint"><button id="addp" class="addbtn">+ Tambah Projek</button></div>
+
+  <div class="legtitle">LEGEND OF DUTIES:</div>
+  <div class="legend">
+    <div>A- DESIGN WORKS</div><div>D- DRAFTING WORKS</div><div>G- RESEARCH</div>
+    <div>B- REPORT WRITING</div><div>E- ADMINISTRATIVE WORKS</div><div>H- ATTENDING MEETING</div>
+    <div>C- CHECKING DRAWINGS</div><div>F- REVIEW DESIGN CALCULATION</div><div>J- REVIEW SHOP DRAWINGS</div>
+  </div>
+
+  <div class="foot">
+    <div>Doc. Ref.: <span id="docref" class="ce-head" contenteditable="true" data-placeholder="isi rujukan"></span> &nbsp;&nbsp; Rev. No.: 0</div>
+    <div class="sign"><div>APPROVED BY</div></div>
+  </div>
+</div></div>
+
+<script>
+const KEY = 'timesheet-perunding-v3';
+const OLD_KEY = 'timesheet-perunding-none';
+const DAYS = ['ISNIN','SELASA','RABU','KHAMIS','JUMAAT','SABTU','AHAD'];
+const MON = ['JAN','FEB','MAC','APR','MEI','JUN','JUL','OGO','SEP','OKT','NOV','DIS'];
+const LEAVE_OPTS = ['','AL','ML','EL','PH'];
+const DUTY_OPTS = [['','-'],['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F'],['G','G'],['H','H'],['J','J']];
+
+function mondayISO(){
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function blankRow(p='', j=''){ return {p, j, h:['','','','','','',''], d:['','','','','','',''], v:'', r:''}; }
+function defaultState(){
+  return {
+    name:'', pos:'', dept:'', page:'', wk:mondayISO(),
+    leave:['','','','','','',''], leaveDur:['1','1','1','1','1','1','1'],
+    rows:[
+      blankRow(), blankRow(), blankRow(), blankRow(), blankRow(), blankRow()
+    ]
+  };
+}
+
+let state = defaultState();
+try {
+  const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
+  const s = raw && JSON.parse(raw);
+  if (s && Array.isArray(s.rows)) {
+    state = s;
+    state.leave = state.leave || Array(7).fill('');
+    state.leaveDur = state.leaveDur || Array(7).fill('1');
+    state.rows.forEach(r => {
+      r.d = (r.d || Array(7).fill('')).map(x => x === 'D' ? '' : x);
+    });
+  }
+} catch (e) {}
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const fmt = x => x ? String(Math.round(x*100)/100) : '';
+const $ = id => document.getElementById(id);
+
+function isFull(j){ return !!state.leave[j] && state.leaveDur[j] === '1'; }
+function hrs(i, j){ return isFull(j) ? 0 : (parseFloat(state.rows[i].h[j]) || 0); }
+
+function addDays(iso, n){
+  const [y,m,d] = iso.split('-').map(Number);
+  const x = new Date(y, m-1, d+n);
+  return {d:x.getDate(), m:MON[x.getMonth()], y:x.getFullYear()};
+}
+
+function buildTable(){
+  let h = '<thead><tr><th rowspan="2">ITEM</th><th rowspan="2">PROJECT</th><th rowspan="2">JOB NUMBER</th>';
+  DAYS.forEach(d => h += `<th>${d}</th>`);
+  h += '<th rowspan="2">JUMLAH JAM</th><th rowspan="2">DISAHKAN OLEH</th><th rowspan="2">REMARKS</th></tr><tr>';
+  DAYS.forEach((d,j) => h += `<th id="hd${j}"></th>`);
+  h += '</tr></thead><tbody>';
+
+  const n = state.rows.length;
+  state.rows.forEach((r,i) => {
+    h += `<tr><td>${i+1} <button class="rm noprint" data-rm="${i}" title="Buang projek">\u2715</button></td>`
+      + `<td><div class="ce" contenteditable="true" data-k="p" data-i="${i}">${esc(r.p)}</div></td>`
+      + `<td><div class="ce" contenteditable="true" data-k="j" data-i="${i}">${esc(r.j)}</div></td>`;
+    for (let j=0;j<7;j++){
+      if (isFull(j)){
+        if (i === 0) h += `<td rowspan="${n}" class="lvcell">${state.leave[j].split('').join('<br>')}</td>`;
+      } else {
+        h += `<td><input type="text" inputmode="decimal" data-k="h" data-i="${i}" data-d="${j}" value="${esc(r.h[j])}">`
+          + `<select data-k="dc" data-i="${i}" data-d="${j}" style="visibility:${String(r.h[j]).trim()?'visible':'hidden'}">${DUTY_OPTS.map(o => `<option value="${o[0]}"${r.d[j]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></td>`;
+      }
+    }
+    h += `<td id="rt${i}"></td>`
+      + `<td><div class="ce" contenteditable="true" data-k="v" data-i="${i}">${esc(r.v)}</div></td>`
+      + `<td><div class="ce" contenteditable="true" data-k="r" data-i="${i}">${esc(r.r)}</div></td></tr>`;
+  });
+
+  h += '<tr class="tot"><td colspan="3">CUTI</td>';
+  for (let j=0;j<7;j++){
+    h += `<td><select data-k="lv" data-d="${j}">${LEAVE_OPTS.map(o => `<option value="${o}"${state.leave[j]===o?' selected':''}>${o||'-'}</option>`).join('')}</select>`
+      + `<select data-k="ld" data-d="${j}"><option value="1"${state.leaveDur[j]==='1'?' selected':''}>1 hari</option><option value="0.5"${state.leaveDur[j]==='0.5'?' selected':''}>\u00bd hari</option></select></td>`;
+  }
+  h += '<td colspan="3"></td></tr>';
+
+  h += '<tr class="tot"><td colspan="3">JUMLAH JAM SEHARI</td>';
+  for (let j=0;j<7;j++) h += `<td class="v" id="dt${j}"></td>`;
+  h += '<td colspan="3"></td></tr>';
+
+  h += '<tr class="tot"><td colspan="3">JAM NORMAL (maks 8 jam)</td>';
+  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="dn${j}"></td>` : '<td>-</td>';
+  h += '<td colspan="3"></td></tr>';
+
+  h += '<tr class="tot"><td colspan="3">JAM LEBIH MASA</td>';
+  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="de${j}"></td>` : '<td>-</td>';
+  h += '<td colspan="3"></td></tr>';
+
+  h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY HOURS</td><td class="v" id="wt"></td><td colspan="2"></td></tr>';
+  h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY NORMAL WORKING HOURS (maks 40 jam)</td><td class="v" id="wn"></td><td colspan="2"></td></tr>';
+  h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY EXTRA WORKING HOURS</td><td class="v" id="we"></td><td colspan="2"></td></tr>';
+  h += '</tbody>';
+  $('t').innerHTML = h;
+}
+
+function updateDates(){
+  if (!state.wk) { $('range').value = ''; return; }
+  for (let j=0;j<7;j++){
+    const x = addDays(state.wk, j);
+    $('hd'+j).textContent = x.d + ' ' + x.m;
+  }
+  const s = addDays(state.wk, 0), e = addDays(state.wk, 6);
+  $('range').value = `${s.d} ${s.m} ${s.y} - ${e.d} ${e.m} ${e.y}`;
+}
+
+function recalc(){
+  const dayT = [0,0,0,0,0,0,0];
+  state.rows.forEach((r,i) => {
+    let s = 0;
+    for (let j=0;j<7;j++){ const v = hrs(i,j); dayT[j] += v; s += v; }
+    $('rt'+i).textContent = fmt(s);
+  });
+  let wt = 0;
+  dayT.forEach((v,j) => {
+    wt += v;
+    $('dt'+j).textContent = fmt(v);
+    if (j < 5){
+      const normal = Math.min(v, 8);
+      $('dn'+j).textContent = fmt(normal);
+      $('de'+j).textContent = fmt(v - normal);
+    }
+  });
+  const wn = Math.min(wt, 40);
+  $('wt').textContent = fmt(wt);
+  $('wn').textContent = fmt(wn);
+  $('we').textContent = fmt(wt - wn);
+}
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function rebuild(){
+  buildTable();
+  updateDates();
+  recalc();
+  save();
+}
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  const k = t.dataset.k;
+  if (t.id === 'company' || t.id === 'docref') {
+    state[t.id] = t.textContent;
+    save();
+    return;
+  }
+  if (!k) {
+    if (['name','pos','dept','page','wk'].includes(t.id)) {
+      state[t.id] = t.value;
+      if (t.id === 'wk') updateDates();
+      recalc(); save();
+    }
+    return;
+  }
+  const r = state.rows[+t.dataset.i];
+  if (!r) return;
+  if (k === 'h') { r.h[+t.dataset.d] = t.value; t.nextElementSibling.style.visibility = t.value.trim() ? 'visible' : 'hidden'; }
+  else if (k === 'p' || k === 'j' || k === 'v' || k === 'r') r[k] = t.textContent;
+  else return;
+  recalc(); save();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  const k = t.dataset.k;
+  if (k === 'dc') { state.rows[+t.dataset.i].d[+t.dataset.d] = t.value; save(); }
+  else if (k === 'lv') { state.leave[+t.dataset.d] = t.value; rebuild(); }
+  else if (k === 'ld') { state.leaveDur[+t.dataset.d] = t.value; rebuild(); }
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.rm');
+  if (b) {
+    state.rows.splice(+b.dataset.rm, 1);
+    rebuild();
+  }
+});
+
+$('addp').addEventListener('click', () => {
+  state.rows.push(blankRow());
+  rebuild();
+});
+
+buildTable();
+$('name').value = state.name;
+$('pos').value = state.pos;
+$('dept').value = state.dept;
+$('company').textContent = state.company || '';
+$('docref').textContent = state.docref || '';
+$('wk').value = state.wk;
+updateDates();
+recalc();
+</script>
+</body>
+</html>
