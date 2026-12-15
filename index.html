@@ -6,42 +6,114 @@
 <title>Time Sheet Mingguan</title>
 <meta name="claude:search" content="Weekly time sheet web app. Enter daily project hours from Monday to Sunday, choose duty codes and leave (AL, ML, EL, PH, full or half day), with automatic normal and overtime totals. Prints to A4 landscape PDF.">
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--ink:#111;--muted:#555;--line:#9aa0a6;--head:#1f4e79;--head-ink:#fff;--input:#0b3ea8;--tot:#ffff66}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;--head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33}}
-:root[data-theme="dark"]{--bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;--head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33}
+:root{
+  color-scheme:light dark;
+  --bg:#f3f4f6;--card:#fff;--ink:#111;--muted:#555;--line:#9aa0a6;
+  --head:#1f4e79;--head-ink:#fff;--input:#0b3ea8;--tot:#ffff66;
+  --row-alt:#f9fafb;--hover:#eef4fb;--accent-soft:rgba(31,78,121,.12);
+  --danger:#c33;--shadow:0 4px 16px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]),:root[data-theme="auto"]{
+    color-scheme:dark;
+    --bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;
+    --head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33;
+    --row-alt:#22262c;--hover:#28303b;--accent-soft:rgba(138,180,255,.16);
+    --danger:#f87171;--shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#15171a;--card:#1e2126;--ink:#e8e8e8;--muted:#aaa;--line:#4a4f57;
+  --head:#2e5f8f;--head-ink:#fff;--input:#8ab4ff;--tot:#262b33;
+  --row-alt:#22262c;--hover:#28303b;--accent-soft:rgba(138,180,255,.16);
+  --danger:#f87171;--shadow:0 6px 20px rgba(0,0,0,.35);
+}
+:root[data-theme="emerald"]{
+  color-scheme:light;
+  --bg:#eef5f0;--card:#ffffff;--ink:#132a1e;--muted:#4d6b59;--line:#9bb5a5;
+  --head:#166534;--head-ink:#fff;--input:#0f5132;--tot:#fef08a;
+  --row-alt:#f6fbf7;--hover:#e6f4ea;--accent-soft:rgba(22,101,52,.14);
+  --danger:#b91c1c;--shadow:0 4px 18px rgba(20,83,45,.08);
+}
+:root[data-theme="ocean"]{
+  color-scheme:light;
+  --bg:#edf4f7;--card:#ffffff;--ink:#0f2933;--muted:#4b6a78;--line:#97b4c2;
+  --head:#0e7490;--head-ink:#fff;--input:#0369a1;--tot:#fde68a;
+  --row-alt:#f4fafc;--hover:#e4f3f8;--accent-soft:rgba(14,116,144,.14);
+  --danger:#dc2626;--shadow:0 4px 18px rgba(14,116,144,.08);
+}
+:root[data-theme="amber"]{
+  color-scheme:light;
+  --bg:#f6f1e9;--card:#fffdf9;--ink:#2c1e12;--muted:#735c48;--line:#c8b8a6;
+  --head:#9a3412;--head-ink:#fff;--input:#92400e;--tot:#fde047;
+  --row-alt:#fbf7f0;--hover:#f5ebd9;--accent-soft:rgba(154,52,18,.13);
+  --danger:#b91c1c;--shadow:0 4px 18px rgba(124,45,18,.08);
+}
+:root[data-theme="plum"]{
+  color-scheme:light;
+  --bg:#f2eff7;--card:#ffffff;--ink:#1e1633;--muted:#5e5478;--line:#b5abc9;
+  --head:#5b21b6;--head-ink:#fff;--input:#4c1d95;--tot:#fef08a;
+  --row-alt:#f8f6fc;--hover:#ede9fe;--accent-soft:rgba(91,33,182,.13);
+  --danger:#be123c;--shadow:0 4px 18px rgba(91,33,182,.08);
+}
+:root[data-theme="midnight"]{
+  color-scheme:dark;
+  --bg:#090d16;--card:#111827;--ink:#e5e7eb;--muted:#9ca3af;--line:#334155;
+  --head:#0284c7;--head-ink:#f8fafc;--input:#38bdf8;--tot:#1e293b;
+  --row-alt:#151e2e;--hover:#1e293b;--accent-soft:rgba(56,189,248,.18);
+  --danger:#fb7185;--shadow:0 8px 24px rgba(0,0,0,.5);
+}
+
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px;transition:background-color .2s ease,color .2s ease}
 .wrap{max-width:1200px;margin:0 auto;padding:16px}
-.sheet{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.sheet{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--head);border-radius:8px;padding:16px;box-shadow:var(--shadow);transition:background-color .2s ease,border-color .2s ease}
 h1{font-size:18px;margin:0;text-align:center}
 .ce-head{display:inline-block;min-width:80px;outline:none;border-bottom:1px dashed var(--line);padding:0 4px}
+.ce-head:focus{border-bottom:2px solid var(--head);background:var(--accent-soft);border-radius:3px}
 .ce-head:empty::before{content:attr(data-placeholder);color:var(--muted);font-weight:normal}
 h1 .ce-head{font-size:18px;font-weight:bold}
-h2{font-size:15px;margin:4px 0 12px;text-align:center;letter-spacing:1px}
-.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;color:var(--muted);font-size:12px}
+h2{font-size:15px;margin:4px 0 12px;text-align:center;letter-spacing:1px;color:var(--head)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.tools-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.theme-box{display:inline-flex;align-items:center;gap:6px;background:var(--row-alt);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink)}
+.theme-box label{font-weight:bold;font-size:12px;white-space:nowrap}
+.theme-box select{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:none;outline:none;cursor:pointer;padding:2px 0}
 .head{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:12px 0}
 .field{display:flex;gap:8px;align-items:center}
 .field label{min-width:150px;font-weight:bold}
-input{font:inherit;color:var(--input);background:transparent;border:1px solid var(--line);border-radius:3px;padding:4px 6px;width:100%;min-width:0}
-input[readonly]{border-color:transparent;color:var(--ink)}
+input{font:inherit;color:var(--input);background:transparent;border:1px solid var(--line);border-radius:4px;padding:4px 6px;width:100%;min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,td select:focus,.ce:focus{outline:none;border-color:var(--head);box-shadow:0 0 0 2px var(--accent-soft)}
+input[readonly]{border-color:transparent;color:var(--ink);box-shadow:none}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:1000px}
 th,td{border:1px solid var(--line);padding:3px;text-align:center;vertical-align:middle}
 th{background:var(--head);color:var(--head-ink);font-size:12px}
+tbody tr:not(.tot):nth-child(even){background:var(--row-alt)}
+tbody tr:not(.tot):hover{background:var(--hover)}
 tr.tot td{background:var(--card);font-weight:bold}
 tr.tot td.v{background:var(--tot)}
 tr.tot td{text-align:center!important}
 td input[data-k="h"]{width:52px;text-align:center;padding:3px 2px;display:block;margin:0 auto}
 td select{width:100%;min-width:60px;font:inherit;font-size:11px;padding:2px;color:var(--input);background:transparent;border:1px solid var(--line);border-radius:3px;text-align:center;text-align-last:center;display:block;margin:0 auto}
+select option{background:var(--card);color:var(--ink)}
 .ce{min-width:70px;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;outline:none;border:1px solid var(--line);border-radius:3px;padding:3px 5px;color:var(--input);font-size:12px;word-break:break-word}
 .ce[data-k="p"],.ce[data-k="r"]{min-width:150px}
 .ce[data-k="j"]{min-width:80px}
-td.lvcell{font-weight:bold;color:var(--input);font-size:14px;line-height:1.4;letter-spacing:2px}
-.rm{background:none;border:none;color:#c33;cursor:pointer;font-size:12px;padding:0 2px}
-.addbtn{margin-top:12px;padding:8px 14px;font:inherit;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:4px;cursor:pointer}
-.legtitle{margin-top:14px;font-weight:bold;letter-spacing:1px;text-align:center}
+td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-size:14px;line-height:1.4;letter-spacing:2px}
+.rm{background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0 2px}
+.addbtn{margin-top:12px;padding:8px 14px;font:inherit;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:5px;cursor:pointer;transition:opacity .15s ease,transform .1s ease}
+.addbtn:hover{opacity:.92}
+.addbtn:active{transform:translateY(1px)}
+.pdfbtn{padding:4px 10px;font:inherit;font-size:12px;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:5px;cursor:pointer}
+.pdfbtn:hover{opacity:.92}
+.legtitle{margin-top:14px;font-weight:bold;letter-spacing:1px;text-align:center;color:var(--head)}
 .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin-top:8px;font-size:12px;text-align:center}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;font-size:12px;gap:16px;text-align:center}
 .sign{text-align:center;width:220px}
@@ -49,20 +121,20 @@ td.lvcell{font-weight:bold;color:var(--input);font-size:14px;line-height:1.4;let
 @media (max-width:640px){.head{grid-template-columns:1fr}.field label{min-width:120px}.legend{grid-template-columns:1fr 1fr}}
 @media print{
   @page{size:A4 landscape;margin:5mm}
+  :root,:root[data-theme]{color-scheme:light;--card:#fff;--ink:#000;--line:#000;--head:#ddd;--head-ink:#000;--input:#000;--tot:#ffff66;--bg:#fff;--muted:#000;--row-alt:transparent;--hover:transparent;--accent-soft:transparent;--shadow:none}
   body{background:#fff;color:#000;font-size:10px}
   .wrap{max-width:none;padding:0}
-  .sheet{border:none;padding:0;border-radius:0}
+  .sheet{border:none;border-top:none;padding:0;border-radius:0;box-shadow:none;zoom:.9}
   .noprint{display:none!important}
-  :root{--card:#fff;--ink:#000;--line:#000;--head:#ddd;--head-ink:#000;--input:#000;--tot:#ffff66;--bg:#fff;--muted:#000}
-  input,select{border:none!important;padding:0;appearance:none;-webkit-appearance:none}
-  .ce{border:none;padding:0}
+  h2,.legtitle{color:#000}
+  td.lvcell{color:#000;background:transparent}
+  input,select{border:none!important;padding:0;appearance:none;-webkit-appearance:none;box-shadow:none!important}
+  .ce{border:none;padding:0 3px;min-height:18px}
   table{min-width:0}
   th,td{padding:0 2px;line-height:1.1}
   h1{font-size:14px}
   h2{margin:0 0 4px;font-size:12px}
   .head{margin:4px 0;gap:2px 12px}
-  .sheet{zoom:.9}
-  .ce{min-height:18px;padding:0 3px}
   .legtitle{margin-top:6px}
   .legend{margin-top:2px}
   .foot{margin-top:6px}
@@ -76,7 +148,23 @@ td.lvcell{font-weight:bold;color:var(--input);font-size:14px;line-height:1.4;let
 <div class="wrap"><div class="sheet">
   <div class="tools noprint">
     <span>Data disimpan automatik dalam pelayar ini.</span>
-    <span>Untuk PDF: tekan <b>Ctrl+P</b> (Cmd+P), pilih <b>Save as PDF</b> dan orientasi landskap.</span>
+    <div class="tools-right">
+      <span>Untuk PDF: tekan <b>Ctrl+P</b> (Cmd+P), pilih <b>Save as PDF</b> dan orientasi landskap.</span>
+      <button id="pdfbtn" class="pdfbtn noprint" type="button">Simpan sebagai PDF</button>
+      <span class="theme-box">
+        <label for="theme">Tema:</label>
+        <select id="theme" aria-label="Pilih tema warna">
+          <option value="auto">Ikut Sistem (Auto)</option>
+          <option value="light">Klasik Biru</option>
+          <option value="dark">Gelap</option>
+          <option value="emerald">Zamrud</option>
+          <option value="ocean">Lautan</option>
+          <option value="amber">Hangat (Amber)</option>
+          <option value="plum">Ungu Plum</option>
+          <option value="midnight">Tengah Malam</option>
+        </select>
+      </span>
+    </div>
   </div>
 
   <h1><span id="company" class="ce-head" contenteditable="true" data-placeholder="NAMA SYARIKAT"></span></h1>
@@ -110,10 +198,19 @@ td.lvcell{font-weight:bold;color:var(--input);font-size:14px;line-height:1.4;let
 <script>
 const KEY = 'timesheet-perunding-v3';
 const OLD_KEY = 'timesheet-perunding-none';
+const THEME_KEY = 'timesheet-perunding-theme';
 const DAYS = ['ISNIN','SELASA','RABU','KHAMIS','JUMAAT','SABTU','AHAD'];
 const MON = ['JAN','FEB','MAC','APR','MEI','JUN','JUL','OGO','SEP','OKT','NOV','DIS'];
 const LEAVE_OPTS = ['','AL','ML','EL','PH'];
 const DUTY_OPTS = [['','-'],['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F'],['G','G'],['H','H'],['J','J']];
+
+function applyTheme(t){
+  const val = t || 'auto';
+  document.documentElement.setAttribute('data-theme', val);
+  const sel = document.getElementById('theme');
+  if (sel) sel.value = val;
+  try { localStorage.setItem(THEME_KEY, val); } catch (e) {}
+}
 
 function mondayISO(){
   const d = new Date();
@@ -140,7 +237,7 @@ try {
     state.leave = state.leave || Array(7).fill('');
     state.leaveDur = state.leaveDur || Array(7).fill('1');
     state.rows.forEach(r => {
-      r.d = (r.d || Array(7).fill('')).map(x => x === 'D' ? '' : x);
+      r.d = r.d || Array(7).fill('');
     });
   }
 } catch (e) {}
@@ -195,11 +292,11 @@ function buildTable(){
   h += '<td colspan="3"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3">JAM NORMAL (maks 8 jam)</td>';
-  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="dn${j}"></td>` : '<td>-</td>';
+  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="dn${j}"></td>` : `<td class="v" id="dn${j}">-</td>`;
   h += '<td colspan="3"></td></tr>';
 
   h += '<tr class="tot"><td colspan="3">JAM LEBIH MASA</td>';
-  for (let j=0;j<7;j++) h += j<5 ? `<td class="v" id="de${j}"></td>` : '<td>-</td>';
+  for (let j=0;j<7;j++) h += `<td class="v" id="de${j}"></td>`;
   h += '<td colspan="3"></td></tr>';
 
   h += '<tr class="tot"><td colspan="10">TOTAL WEEKLY HOURS</td><td class="v" id="wt"></td><td colspan="2"></td></tr>';
@@ -226,20 +323,24 @@ function recalc(){
     for (let j=0;j<7;j++){ const v = hrs(i,j); dayT[j] += v; s += v; }
     $('rt'+i).textContent = fmt(s);
   });
-  let wt = 0;
+  let wt = 0, wn = 0;
   dayT.forEach((v,j) => {
     wt += v;
     $('dt'+j).textContent = fmt(v);
     if (j < 5){
       const normal = Math.min(v, 8);
+      wn += normal;
       $('dn'+j).textContent = fmt(normal);
       $('de'+j).textContent = fmt(v - normal);
+    } else {
+      // Sabtu & Ahad: semua jam = lebih masa
+      $('de'+j).textContent = fmt(v);
     }
   });
-  const wn = Math.min(wt, 40);
+  const we = wt - wn;
   $('wt').textContent = fmt(wt);
   $('wn').textContent = fmt(wn);
-  $('we').textContent = fmt(wt - wn);
+  $('we').textContent = fmt(we);
 }
 
 function save(){
@@ -279,6 +380,7 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'theme') { applyTheme(t.value); return; }
   const k = t.dataset.k;
   if (k === 'dc') { state.rows[+t.dataset.i].d[+t.dataset.d] = t.value; save(); }
   else if (k === 'lv') { state.leave[+t.dataset.d] = t.value; rebuild(); }
@@ -297,6 +399,10 @@ $('addp').addEventListener('click', () => {
   state.rows.push(blankRow());
   rebuild();
 });
+
+$('pdfbtn').addEventListener('click', () => window.print());
+
+try { applyTheme(localStorage.getItem(THEME_KEY) || 'auto'); } catch (e) { applyTheme('auto'); }
 
 buildTable();
 $('name').value = state.name;
