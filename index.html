@@ -111,6 +111,8 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
 .addbtn{margin-top:12px;padding:8px 14px;font:inherit;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:5px;cursor:pointer;transition:opacity .15s ease,transform .1s ease}
 .addbtn:hover{opacity:.92}
 .addbtn:active{transform:translateY(1px)}
+.pdfbtn{padding:4px 10px;font:inherit;font-size:12px;font-weight:bold;background:var(--head);color:var(--head-ink);border:none;border-radius:5px;cursor:pointer}
+.pdfbtn:hover{opacity:.92}
 .legtitle{margin-top:14px;font-weight:bold;letter-spacing:1px;text-align:center;color:var(--head)}
 .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin-top:8px;font-size:12px;text-align:center}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;font-size:12px;gap:16px;text-align:center}
@@ -148,6 +150,7 @@ td.lvcell{font-weight:bold;color:var(--head);background:var(--accent-soft);font-
     <span>Data disimpan automatik dalam pelayar ini.</span>
     <div class="tools-right">
       <span>Untuk PDF: tekan <b>Ctrl+P</b> (Cmd+P), pilih <b>Save as PDF</b> dan orientasi landskap.</span>
+      <button id="pdfbtn" class="pdfbtn noprint" type="button">Simpan sebagai PDF</button>
       <span class="theme-box">
         <label for="theme">Tema:</label>
         <select id="theme" aria-label="Pilih tema warna">
@@ -234,7 +237,7 @@ try {
     state.leave = state.leave || Array(7).fill('');
     state.leaveDur = state.leaveDur || Array(7).fill('1');
     state.rows.forEach(r => {
-      r.d = (r.d || Array(7).fill('')).map(x => x === 'D' ? '' : x);
+      r.d = r.d || Array(7).fill('');
     });
   }
 } catch (e) {}
@@ -392,6 +395,8 @@ $('addp').addEventListener('click', () => {
   state.rows.push(blankRow());
   rebuild();
 });
+
+$('pdfbtn').addEventListener('click', () => window.print());
 
 try { applyTheme(localStorage.getItem(THEME_KEY) || 'auto'); } catch (e) { applyTheme('auto'); }
 
